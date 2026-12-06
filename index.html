@@ -3610,19 +3610,58 @@ function updatePlayerProfileInfo() {
     updateProfileAvatars();
 }
 
-function updateProfileAvatars() {
-    let avatarHtml = '';
-    if (state.playerAvatarUrl) {
-        avatarHtml = `<img src="${state.playerAvatarUrl}" style="width:100%;height:100%;border-radius:4px;">`;
-    } else {
-        const fallbackSvg = createAchIcon(['xxxxxxxx','xxxxxxxx','xxxxxxxx','xxxxxxxx','xxxxxxxx','xxxxxxxx','xxxxxxxx','xxxxxxxx']);
-        avatarHtml = `<img src="${fallbackSvg}" style="width:100%;height:100%;image-rendering:pixelated;border-radius:4px;">`;
+let _cachedFallbackAvatarUrl = null;
+function getFallbackAvatarUrl() {
+    if (!_cachedFallbackAvatarUrl) {
+        _cachedFallbackAvatarUrl = createAchIcon([
+            '........',
+            '..xxxx..',
+            '..xxxx..',
+            '...xx...',
+            '.xxxxxx.',
+            'xxxxxxxx',
+            'xxxxxxxx',
+            '........'
+        ]);
     }
-    
+    return _cachedFallbackAvatarUrl;
+}
+
+function renderAvatarInto(container, url, borderRadius) {
+    if (!container) return;
+    const radius = borderRadius || '4px';
+    const fallbackSvg = getFallbackAvatarUrl();
+    const img = document.createElement('img');
+    img.style.width = '100%';
+    img.style.height = '100%';
+    img.style.borderRadius = radius;
+    img.style.objectFit = 'cover';
+    if (url && typeof url === 'string' && url.trim() !== '') {
+        img.src = url;
+        if (url.startsWith('data:')) {
+            img.style.imageRendering = 'pixelated';
+        }
+        img.onerror = function() {
+            this.onerror = null;
+            if (url === state.playerAvatarUrl) {
+                state.playerAvatarUrl = null;
+            }
+            this.src = fallbackSvg;
+            this.style.imageRendering = 'pixelated';
+        };
+    } else {
+        img.src = fallbackSvg;
+        img.style.imageRendering = 'pixelated';
+    }
+    container.innerHTML = '';
+    container.appendChild(img);
+}
+
+function updateProfileAvatars() {
     const hasTrophy = !!(state.inv && state.inv.vanity_ultimate > 0);
     [document.getElementById('profile-avatar'), document.getElementById('profile-modal-avatar')].forEach(av => {
         if (!av) return;
-        av.innerHTML = avatarHtml;
+        renderAvatarInto(av, state.playerAvatarUrl, '4px');
         if (hasTrophy) {
             av.style.borderColor = '#ffd700';
             av.style.boxShadow = '0 0 8px rgba(255,215,0,0.6)';
@@ -3770,23 +3809,13 @@ function initPvPDuel() {
     document.getElementById('pvp-player-hp').style.width = '100%';
 
     document.getElementById('pvp-player-name').textContent = state.playerName || 'ВЫ';
-    if (state.playerAvatarUrl) {
-        document.getElementById('pvp-player-avatar').innerHTML = `<img src="${state.playerAvatarUrl}" style="width:100%;height:100%;border-radius:4px;">`;
-    } else {
-        document.getElementById('pvp-player-avatar').innerHTML = '👤';
-    }
+    renderAvatarInto(document.getElementById('pvp-player-avatar'), state.playerAvatarUrl, '4px');
 
     document.getElementById('pvp-enemy-hp').style.width = '100%';
     
     let op = state.pvpOpponent;
     document.getElementById('pvp-enemy-name').textContent = op.name;
-    if (op.avatar && op.avatar.startsWith('data:')) {
-        document.getElementById('pvp-enemy-avatar').innerHTML = `<img src="${op.avatar}" style="width:100%;height:100%;image-rendering:pixelated;border-radius:4px;">`;
-    } else if (op.avatar) {
-        document.getElementById('pvp-enemy-avatar').innerHTML = `<img src="${op.avatar}" style="width:100%;height:100%;border-radius:4px;">`;
-    } else {
-        document.getElementById('pvp-enemy-avatar').innerHTML = '👤';
-    }
+    renderAvatarInto(document.getElementById('pvp-enemy-avatar'), op.avatar, '4px');
     
     startTransition('scene-pvp-gameplay', showPvPThemeSelect);
 }
@@ -4455,13 +4484,8 @@ function showPvPResult(winner, reason) {
     document.getElementById('pvp-result-player-hp-text').textContent = 'HP: ' + playerHp + '/' + MAX;
     document.getElementById('pvp-result-player-badge').textContent = isDraw ? '🤝' : (isWin ? '🏆' : '');
 
-    // Copy avatar from gameplay
-    const srcAvatar = document.getElementById('pvp-player-avatar');
-    const dstAvatar = document.getElementById('pvp-result-player-avatar');
-    if (srcAvatar) dstAvatar.innerHTML = srcAvatar.innerHTML;
-    if (state.playerAvatarUrl) {
-        dstAvatar.innerHTML = '<img src="' + state.playerAvatarUrl + '" style="width:100%;height:100%;border-radius:3px;">';
-    }
+    // Copy/render player avatar safely with 404 fallback
+    renderAvatarInto(document.getElementById('pvp-result-player-avatar'), state.playerAvatarUrl, '3px');
 
     // Enemy card
     const enemyCard = document.getElementById('pvp-result-enemy-card');
