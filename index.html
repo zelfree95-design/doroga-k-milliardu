@@ -352,6 +352,11 @@ function renderQuestsModal() {
         
         .q-header { color: var(--text-orange); font-size: 14px; margin-bottom: 10px; }
         .q-text { background: #000; border: 4px solid var(--border-normal); padding: 20px; font-size: 16px; font-family: var(--font-main); min-height: 120px; display: flex; align-items: flex-start; position: relative; line-height: 1.5; }
+        .question-header { font-size: 11px; color: var(--text-orange); text-align: center; line-height: 1.6; margin-bottom: 10px; }
+        .question-box { width: 100%; box-sizing: border-box; background: #000; border: 4px solid var(--border-normal); padding: 12px 14px; }
+        .question-text { font-size: 14px; line-height: 1.6; max-height: 84px; overflow-y: auto; word-break: break-word; overflow-wrap: anywhere; }
+        #profile-main-name { line-height: 1.6; }
+        #profile-level { line-height: 1.6; margin-top: 2px; }
         
         .answers-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 15px; margin-top: 20px; flex: 1; }
         .answers-grid button { height: 100%; min-height: 60px; font-size: 14px; line-height: 1.5; text-transform: none; box-sizing: border-box; word-break: break-word; overflow-wrap: break-word; }
@@ -965,7 +970,7 @@ function renderQuestsModal() {
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
     </button>
     <button class="no-ads-btn" onclick="openStore()" id="no-ads-btn-main" title="Отключить рекламу" style="position:absolute; top:20px; right:20px; z-index:9999;">
-        <img src="no-ads.png" style="width: 28px; height: 28px; image-rendering: pixelated; pointer-events: none;" alt="No Ads" onerror="this.style.display='none'; this.parentNode.innerHTML='❌'">
+        <img src="no-ads.png" style="width: 28px; height: 28px; image-rendering: pixelated; pointer-events: none;" alt="Отключить рекламу" onerror="this.style.display='none'; this.parentNode.innerHTML='❌'">
     </button>
         <div id="player-profile" style="position: absolute; top: 20px; left: 20px; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 10px; z-index: 50;" onclick="openProfile()">
             <div id="profile-avatar" style="width: 40px; height: 40px; border: 2px solid var(--border-normal); background: #333; display: flex; justify-content: center; align-items: center;">👤</div>
@@ -2333,9 +2338,13 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function formatBank(num) {
-    if(num >= 1000000000) return (num/1000000000).toFixed(1) + 'B';
-    if(num >= 1000000) return (num/1000000).toFixed(1) + 'M';
-    if(num >= 1000) return (num/1000).toFixed(1) + 'K';
+    const short = (value, suffix) => {
+        const s = (Math.round(value * 10) / 10).toString();
+        return s + suffix;
+    };
+    if(num >= 1000000000) return short(num/1000000000, 'B');
+    if(num >= 1000000) return short(num/1000000, 'M');
+    if(num >= 1000) return short(num/1000, 'K');
     return num;
 }
 
@@ -3219,7 +3228,7 @@ function handleAnswer(selectedIndex) {
                 state.bank += speedBonus;
                 saveBank();
                 spawnCoinAnim(speedBonus);
-                showPopup(`⚡ SPEED COMBO x${state.combo.multiplier.toFixed(1)}! +${speedBonus} (бонус)`);
+                showPopup(`⚡ SPEED COMBO x${state.combo.multiplier.toFixed(1)}! +${formatBank(speedBonus)} (бонус)`);
             } else {
                 state.combo.count = 0;
                 state.combo.multiplier = 1.0;
