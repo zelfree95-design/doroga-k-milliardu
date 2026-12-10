@@ -3606,7 +3606,10 @@ function pushLeaderboardScores(force) {
     const name = leaderboardMyName();
     ['xp_board', 'bank_board', 'pvp_board'].forEach(board => {
         const value = leaderboardValue(board);
-        if (!value) return;
+        // Раньше игроки, которые не набрали очков (например, ответили неверно на первый вопрос),
+        // не попадали в рейтинг вообще. Теперь записываем и нулевые значения, чтобы живые игроки
+        // тоже отображались (сервер хранит MAX, поэтому ноль не затирает уже набранный результат).
+        if (!Number.isFinite(value) || value < 0) return;
         fetch(LEADERBOARD_API_URL + '/api/score', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -3685,7 +3688,7 @@ function loadLeaderboard(boardName) {
     list.innerHTML = '<div class="lb-item"><span class="lb-name">ЗАГРУЗКА...</span></div>';
 
     const key = leaderboardPlayerKey();
-    const sendMine = myValue > 0
+    const sendMine = Number.isFinite(myValue) && myValue >= 0
         ? fetch(LEADERBOARD_API_URL + '/api/score', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
