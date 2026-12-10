@@ -116,6 +116,11 @@ export default {
                 return json({ error: 'bad_value' }, 400);
             }
 
+            // Нулевые серии в бесконечном режиме не пишем: доска не должна состоять из нулей.
+            if (board === 'endless_board' && value === 0) {
+                return json({ board, value: 0, rank: null, skipped: true });
+            }
+
             const name = cleanName(body.name) || 'Игрок';
             const now = Date.now();
 
