@@ -389,6 +389,19 @@ function renderQuestsModal() {
         .mute-btn:hover { color: var(--text-orange); opacity: 1; }
         .no-ads-btn { position: absolute; top: 20px; right: 20px; background: transparent; border: 2px solid var(--text-orange); color: var(--text-orange); display: flex; justify-content: center; align-items: center; cursor: pointer; z-index: 1000; padding: 0; width: 36px; height: 36px; transition: all 0.2s; }
         .no-ads-btn:hover { background: var(--text-orange) !important; color: #000 !important; }
+        .vip-card { margin:0; width:100%; box-sizing:border-box; padding:0 0 12px 0; display:flex; flex-direction:column; align-items:center; background:linear-gradient(180deg,#1c1505 0%,#000 75%); border:2px solid #eab308; color:#fff; text-align:center; transition: box-shadow .2s, border-color .2s; }
+        .vip-card:hover:not(:disabled) { border-color:#facc15; box-shadow:0 0 14px rgba(234,179,8,0.35); }
+        .vip-card:disabled { opacity:.8; cursor:default; }
+        .vip-head { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; padding:9px 10px; background:rgba(234,179,8,0.14); border-bottom:1px solid rgba(234,179,8,0.4); box-sizing:border-box; }
+        .vip-crown { font-size:15px; }
+        .vip-title { font-size:11px; font-weight:bold; color:#facc15; letter-spacing:1px; }
+        .vip-price { font-size:26px; font-weight:bold; color:#fff; margin-top:10px; line-height:1; text-transform:none; }
+        .vip-price:empty { display:none; }
+        .vip-note { font-size:9px; color:#999; margin-top:5px; text-transform:none; }
+        .vip-perks { display:flex; flex-direction:column; gap:3px; width:100%; padding:9px 14px 0 14px; box-sizing:border-box; }
+        .vip-perks span { font-size:9px; color:#bbb; text-transform:none; line-height:1.5; }
+        .vip-cta { margin-top:10px; width:calc(100% - 28px); padding:8px 0; background:#eab308; color:#000; font-size:12px; font-weight:bold; letter-spacing:1px; }
+        .vip-card:disabled .vip-cta { background:#555; color:#ddd; }
         #popups-container { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; z-index: 100; pointer-events:none; }
         .popup { background: rgba(0,0,0,0.94); border: 2px solid var(--border-normal); color: var(--text-white); font-size: 9px; padding: 3px 10px; max-width: 520px; width: max-content; text-align: center; animation: slideIn 0.3s ease-out, fadeOut 0.5s ease-in forwards 2.5s; pointer-events:none; line-height: 1.3; box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         @keyframes slideIn { from { transform: translateY(-6px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
@@ -1073,15 +1086,19 @@ function renderQuestsModal() {
                 <span style="font-size:9px; color:#aaa;">СМОТРЕТЬ РЕКЛАМУ</span>
             </button>
             
-            <button id="vip-status-btn" onclick="buyVip()" style="margin:0; color:#fff; width:100%; height:110px; font-size:11px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; border:2px solid #eab308; background:#000; padding:10px; line-height:1.4; box-sizing:border-box;">
-                <span style="display:flex; align-items:center; gap:8px; font-weight: bold; font-size:13px; color:#eab308;">👑 VIP СТАТУС (ОТКЛЮЧЕНИЕ РЕКЛАМЫ)</span>
-                <span style="font-size:9px; color:#aaa; text-transform:none; text-align:center;">
-                    • Навсегда отключает всю обязательную рекламу!<br>
-                    • Вторая жизнь дается МГНОВЕННО и БЕСПЛАТНО!<br>
-                    • Получение +10 000 монет каждые 5 минут БЕЗ РЕКЛАМЫ!<br>
-                    • Удваивает скорость начисления комбо-бонусов!<br>
-                    • Удваивает награду за Вопрос Дня (+10 000 монет)!
-                </span>
+            <button id="vip-status-btn" onclick="buyVip()" class="vip-card">
+                <div class="vip-head">
+                    <span class="vip-crown">👑</span>
+                    <span class="vip-title">БЕЗ РЕКЛАМЫ НАВСЕГДА</span>
+                </div>
+                <div class="vip-price" id="vip-price">199 ₽</div>
+                <div class="vip-note" id="vip-note">одна покупка, навсегда</div>
+                <div class="vip-perks">
+                    <span>⚡ второй шанс без рекламы</span>
+                    <span>💰 +10 000 монет каждые 5 минут</span>
+                    <span>×2 комбо и вопрос дня</span>
+                </div>
+                <div class="vip-cta" id="vip-cta">КУПИТЬ ЗА 199 ₽</div>
             </button>
         </div>
 
@@ -1909,6 +1926,59 @@ function readCloudStorage(sdk) {
     return Promise.resolve(null);
 }
 
+let vipProduct = null;
+const VIP_PRICE_FALLBACK = '199 ₽';
+
+function formatProductPrice(product) {
+    if (!product) return '';
+    if (typeof product.formattedPrice === 'string' && product.formattedPrice.trim()) return product.formattedPrice.trim();
+    const code = product.currencyCode || product.currency || '';
+    if (typeof product.price === 'number' && !isNaN(product.price)) {
+        const value = code === 'RUB' ? product.price / 100 : product.price;
+        const text = Math.round(value).toString();
+        return code === 'RUB' ? text + ' ₽' : text + (code ? ' ' + code : '');
+    }
+    return '';
+}
+
+function renderVipCard() {
+    const btn = document.getElementById('vip-status-btn');
+    if (!btn) return;
+    const priceEl = document.getElementById('vip-price');
+    const noteEl = document.getElementById('vip-note');
+    const ctaEl = document.getElementById('vip-cta');
+    if (state.isVip) {
+        btn.disabled = true;
+        if (priceEl) priceEl.textContent = '';
+        if (noteEl) noteEl.textContent = 'реклама уже отключена';
+        if (ctaEl) ctaEl.textContent = 'VIP АКТИВЕН';
+        return;
+    }
+    btn.disabled = false;
+    const price = formatProductPrice(vipProduct) || VIP_PRICE_FALLBACK;
+    if (priceEl) priceEl.textContent = price;
+    if (noteEl) noteEl.textContent = 'одна покупка, навсегда';
+    if (ctaEl) ctaEl.textContent = 'КУПИТЬ ЗА ' + price;
+    btn.title = 'Отключить рекламу навсегда';
+}
+
+function loadVipProduct(sdk) {
+    if (!sdk || !sdk.store || typeof sdk.store.getProducts !== 'function') {
+        renderVipCard();
+        return Promise.resolve();
+    }
+    return Promise.resolve(sdk.store.getProducts())
+        .then(list => {
+            const arr = Array.isArray(list) ? list : (list && Array.isArray(list.products) ? list.products : []);
+            vipProduct = arr.find(p => p && (p.id === 'vip_status' || p.productId === 'vip_status' || p.tag === 'vip_status')) || null;
+            renderVipCard();
+        })
+        .catch(err => {
+            console.warn('Pikabu store.getProducts error:', err);
+            renderVipCard();
+        });
+}
+
 function checkVipPurchase(sdk) {
     if (!sdk || !sdk.store || typeof sdk.store.getPurchases !== 'function') {
         return Promise.resolve();
@@ -1994,6 +2064,7 @@ function initPlatformSDK() {
             }
 
             updatePlayerProfileInfo();
+            loadVipProduct(pkbSdk);
 
             const purchasesPromise = checkVipPurchase(pkbSdk);
             const dataPromise = readCloudStorage(pkbSdk).then(cloudData => {
@@ -2220,27 +2291,7 @@ function updateMenuUI() {
             noAdsBtn.style.display = 'flex';
         }
     }
-    const vipBtn = document.getElementById('vip-status-btn');
-    if (vipBtn) {
-        if (state.isVip) {
-            vipBtn.innerHTML = '<span style="display:flex; align-items:center; gap:8px; color:#22c55e; font-weight:bold;">👑 VIP СТАТУС АКТИВИРОВАН</span><span style="font-size:9px; color:#ffd700; text-transform:none; text-align:center;">Все VIP-бонусы активны навсегда!<br>• Без рекламы • Бесплатные оживления • x2 монеты • x2 комбо</span>';
-            vipBtn.disabled = true;
-            vipBtn.style.borderColor = '#22c55e';
-            vipBtn.style.height = '75px';
-        } else {
-            vipBtn.disabled = false;
-            vipBtn.style.borderColor = '#eab308';
-            vipBtn.style.height = '110px';
-            vipBtn.innerHTML = `<span style="display:flex; align-items:center; gap:8px; font-weight: bold; font-size:13px; color:#eab308;">👑 VIP СТАТУС (ОТКЛЮЧЕНИЕ РЕКЛАМЫ)</span>
-            <span style="font-size:9px; color:#aaa; text-transform:none; text-align:center;">
-                • Навсегда отключает всю обязательную рекламу!<br>
-                • Вторая жизнь дается МГНОВЕННО и БЕСПЛАТНО!<br>
-                • Получение +10 000 монет каждые 5 минут БЕЗ РЕКЛАМЫ!<br>
-                • Удваивает скорость начисления комбо-бонусов!<br>
-                • Удваивает награду за Вопрос Дня (+10 000 монет)!
-            </span>`;
-        }
-    }
+    renderVipCard();
     
     // Update profile
     const pInfo = getLevelInfo(state.xp);
@@ -2632,6 +2683,7 @@ function openStore() {
 
 function renderStore() {
     document.getElementById('store-bank').textContent = formatBank(state.bank);
+    renderVipCard();
     
     // Cooldown logic for Free Coins button
     const freeBtn = document.getElementById('free-coins-btn');
