@@ -4893,5 +4893,16 @@ window.clearPvpTimers = clearPvpTimers;
 window.getLevelInfo = getLevelInfo;
 // --- END PVP LOGIC ---
 </script>
+<!-- DEV-режим «Бесконечная дорога». Загружается только при ?dev=1 или localStorage.endlessDev=1. -->
+<script>
+(function () {
+    var dev = /(?:\?|&)dev(?:=1|=true|=yes)?(?:&|$)/.test(location.search) || (function () { try { return localStorage.getItem('endlessDev') === '1'; } catch (e) { return false; } })();
+    if (!dev) return;
+    var s = document.createElement('script');
+    s.src = 'endless-mode.js';
+    s.onerror = function () { console.error('endless-mode.js не загрузился'); };
+    document.body.appendChild(s);
+})();
+</script>
 </body>
 </html>
