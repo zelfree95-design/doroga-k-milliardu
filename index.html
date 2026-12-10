@@ -1142,10 +1142,11 @@ function renderQuestsModal() {
 
     <div id="scene-leaderboard" class="scene" style="flex-direction:column; padding:0 20px;">
         <h2>РЕЙТИНГ</h2>
-        <div style="display:flex; justify-content:center; gap:5px; margin-bottom:10px; width:100%; max-width:400px;">
-            <button id="lb-tab-xp" class="btn" onclick="loadLeaderboard('xp_board')" style="font-size:10px; padding:5px; flex:1; background:var(--text-orange); color:#000;">ОПЫТ</button>
-            <button id="lb-tab-bank" class="btn" onclick="loadLeaderboard('bank_board')" style="font-size:10px; padding:5px; flex:1;">БАНК</button>
-            <button id="lb-tab-pvp" class="btn" onclick="loadLeaderboard('pvp_board')" style="font-size:10px; padding:5px; flex:1;">PVP ПОБЕДЫ</button>
+        <div style="display:flex; justify-content:center; gap:5px; margin-bottom:10px; width:100%; max-width:470px;">
+            <button id="lb-tab-xp" class="btn" onclick="loadLeaderboard('xp_board')" style="font-size:9px; padding:5px 3px; flex:1; background:var(--text-orange); color:#000;">ОПЫТ</button>
+            <button id="lb-tab-bank" class="btn" onclick="loadLeaderboard('bank_board')" style="font-size:9px; padding:5px 3px; flex:1;">БАНК</button>
+            <button id="lb-tab-pvp" class="btn" onclick="loadLeaderboard('pvp_board')" style="font-size:9px; padding:5px 3px; flex:1;">PVP</button>
+            <button id="lb-tab-endless" class="btn" onclick="loadLeaderboard('endless_board')" style="font-size:9px; padding:5px 3px; flex:1;">СЕРИЯ</button>
         </div>
         <div class="lb-list" id="lb-list" style="margin-top:0;"><div style="text-align:center; color:#555; margin-top:40px; font-size:12px;">ЗАГРУЗКА...</div></div>
         <button class="back-btn" onclick="startTransition('scene-start')" style="margin-top: auto; margin-bottom: 30px;">НАЗАД</button>
@@ -2806,7 +2807,10 @@ function openAchievements() {
             { id: 'Theme music', name: 'МЕЛОМАН', desc: 'Пройти тему Музыка', art: ['...ccccc','...c...c','...c...c','...c...c','.ccc..cc','cccc.ccc','.cc...cc','........'] },
             { id: 'Theme sport', name: 'ЧЕМПИОН', desc: 'Пройти тему Спорт', art: ['..gggg..','.gwwwwg.','gwggggwg','gwggggwg','.gwwwwg.','..gggg..','........','........'] },
             { id: 'Theme tech', name: 'ИНЖЕНЕР', desc: 'Пройти тему Технологии', art: ['..c..c..','.cccccc.','c.cccc.c','cc.yy.cc','cc.yy.cc','c.cccc.c','.cccccc.','..c..c..'] },
-            { id: 'Theme hardcore', name: 'ЛЕГЕНДА', desc: 'Пройти тему Хардкор', art: ['...rr...','..rrrr..','.rrryrr.','rrryyrrr','rryyyyrr','.rryyrr.','..rrrr..','........'] }
+            { id: 'Theme hardcore', name: 'ЛЕГЕНДА', desc: 'Пройти тему Хардкор', art: ['...rr...','..rrrr..','.rrryrr.','rrryyrrr','rryyyyrr','.rryyrr.','..rrrr..','........'] },
+            { id: 'Endless 10', name: 'ДЕСЯТКА', desc: 'Серия 10 в бесконечной дороге', art: ['........','..y.y.y.','.yyyyyyy','.y.y.y.y','.yyyyyyy','..y.y.y.','........','........'] },
+            { id: 'Endless 25', name: 'МАРАФОНЕЦ', desc: 'Серия 25 в бесконечной дороге', art: ['..gggg..','.gggggg.','gg.gg.gg','gggggggg','.gggggg.','..gggg..','...gg...','...gg...'] },
+            { id: 'Endless 50', name: 'НЕОСТАНОВИМЫЙ', desc: 'Серия 50 в бесконечной дороге', art: ['...rr...','..r.rr..','.r.rr.r.','rrrrrrrr','.r.rr.r.','..r.rr..','...rr...','........'] }
         ];
         const cont = document.getElementById('ach-list');
         cont.innerHTML = '';
@@ -3596,7 +3600,12 @@ function leaderboardPlayerKey() {
     }
 }
 
+function endlessBestStreak() {
+    try { return Math.max(0, parseInt(localStorage.getItem('endlessRoadBest'), 10) || 0); } catch (e) { return 0; }
+}
+
 function leaderboardValue(boardName) {
+    if (boardName === 'endless_board') return endlessBestStreak();
     const raw = boardName === 'bank_board' ? state.bank : (boardName === 'pvp_board' ? state.pvpWins : state.xp);
     return Math.max(0, Math.floor(Number(raw) || 0));
 }
@@ -3605,6 +3614,7 @@ function leaderboardFormat(boardName, value) {
     const number = Number(value) || 0;
     if (boardName === 'bank_board') return `${formatBank(number)} 🪙`;
     if (boardName === 'pvp_board') return `${number} ⚔️`;
+    if (boardName === 'endless_board') return `${number} СЕРИЯ`;
     return `${number.toLocaleString('en-US')} XP`;
 }
 
@@ -3683,6 +3693,11 @@ function loadLeaderboard(boardName) {
     const tabXp = document.getElementById('lb-tab-xp');
     const tabBank = document.getElementById('lb-tab-bank');
     const tabPvp = document.getElementById('lb-tab-pvp');
+    const tabEndless = document.getElementById('lb-tab-endless');
+    if (tabEndless) {
+        tabEndless.style.background = boardName === 'endless_board' ? 'var(--text-orange)' : 'transparent';
+        tabEndless.style.color = boardName === 'endless_board' ? '#000' : 'var(--text-white)';
+    }
     if (tabXp) {
         tabXp.style.background = boardName === 'xp_board' ? 'var(--text-orange)' : 'transparent';
         tabXp.style.color = boardName === 'xp_board' ? '#000' : 'var(--text-white)';
@@ -4916,11 +4931,9 @@ window.clearPvpTimers = clearPvpTimers;
 window.getLevelInfo = getLevelInfo;
 // --- END PVP LOGIC ---
 </script>
-<!-- DEV-режим «Бесконечная дорога». Загружается только при ?dev=1 или localStorage.endlessDev=1. -->
+<!-- Режим «Бесконечная дорога». Сцена и логика лежат в отдельных файлах. -->
 <script>
 (function () {
-    var dev = /(?:\?|&)dev(?:=1|=true|=yes)?(?:&|$)/.test(location.search) || (function () { try { return localStorage.getItem('endlessDev') === '1'; } catch (e) { return false; } })();
-    if (!dev) return;
     var s = document.createElement('script');
     s.src = 'endless-mode.js';
     s.onerror = function () { console.error('endless-mode.js не загрузился'); };

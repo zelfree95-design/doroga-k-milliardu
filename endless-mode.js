@@ -1,16 +1,26 @@
-/* ===== БЕСКОНЕЧНАЯ ДОРОГА — отдельный режим (только для разработки) =====
-   Подключается из index.html по флагу ?dev=1 (или localStorage.endlessDev=1).
-   Разметка и стили лежат в endless-scene.html, чтобы не дублировать игру. */
+/* ===== БЕСКОНЕЧНАЯ ДОРОГА — режим без финала =====
+   Подключается из index.html. Разметка и стили лежат в endless-scene.html,
+   чтобы не дублировать игру. */
 (function () {
     "use strict";
 
     var BEST_KEY = 'endlessRoadBest';
+    var INTRO_KEY = 'endlessIntroSeen';
     var SCENE_URL = 'endless-scene.html';
+    var BOARD = 'endless_board';
     var E = {
         running: false, deck: [], pos: 0,
-        streak: 0, best: 0, coins: 0, shield: 1, used5050: false,
-        timer: null, timeLeft: 0, timeTotal: 0, locked: false, cur: null
+        streak: 0, best: 0, coins: 0, shield: 1, used5050: false, usedRevive: false, submitted: false,
+        timer: null, timeLeft: 0, timeTotal: 0, locked: false, cur: null,
+        introPage: 0
     };
+
+    var INTRO_PAGES = [
+        'Отвечайте без единой ошибки. Каждый верный ответ даёт +1 к серии, а монеты растут как «серия × серия × 50».<br><br>' +
+        'Ошибка или конец времени забирает страховку. Когда страховок нет, забег окончен.',
+        'На старте одна страховка. Ещё одна выдаётся каждые 10 верных ответов, всего не больше трёх.<br><br>' +
+        'Подсказка 50/50 работает один раз за забег. Время на ответ падает с ростом серии. Рекорд считается по серии, а не по монетам.'
+    ];
 
     function $(id) { return document.getElementById(id); }
     function shuffle(a) {
@@ -20,6 +30,19 @@
     function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
     function loadBest() { try { return parseInt(localStorage.getItem(BEST_KEY), 10) || 0; } catch (e) { return 0; } }
     function saveBest(v) { try { localStorage.setItem(BEST_KEY, String(v)); } catch (e) {} }
+    function introSeen() { try { return localStorage.getItem(INTRO_KEY) === '1'; } catch (e) { return false; } }
+    function markIntroSeen() { try { localStorage.setItem(INTRO_KEY, '1'); } catch (e) {} }
+
+    // Игра встаёт на паузу при скрытой вкладке и во время рекламы: таймер режима тоже должен стоять.
+    function blocked() {
+        if (typeof isDocumentHidden === 'function' && isDocumentHidden()) return true;
+        if (typeof document !== 'undefined' && document.hidden) return true;
+        if (typeof state !== 'undefined' && state) {
+            if (state.isAdPlaying) return true;
+            if (state.isPaused) return true;
+        }
+        return false;
+    }
 
     var pool = [];
     var allAnswers = [];
@@ -92,6 +115,7 @@
         var bar = $('e-timerbar'); if (!bar) return;
         bar.style.width = '100%'; bar.classList.remove('low');
         E.timer = setInterval(function () {
+            if (blocked()) return;
             E.timeLeft -= 100;
             var pct = Math.max(0, E.timeLeft / E.timeTotal * 100);
             bar.style.width = pct + '%';
@@ -147,8 +171,14 @@
             }
             if (typeof saveBank === 'function') { try { saveBank(); } catch (e) {} }
             if (typeof incrementQuestProgress === 'function') { try { incrementQuestProgress('answer'); } catch (e) {} }
+            if (typeof AudioManager !== 'undefined' && AudioManager.correct) { try { AudioManager.correct(); } catch (e) {} }
             if (E.streak > E.best) { E.best = E.streak; saveBest(E.best); }
             if (E.streak > 0 && E.streak % 10 === 0) { E.shield = Math.min(E.shield + 1, 3); flash('+1 СТРАХОВКА'); }
+            if (typeof checkAch === 'function') {
+                if (E.streak >= 10) { try { checkAch('Endless 10', 'ДЕСЯТКА'); } catch (e) {} }
+                if (E.streak >= 25) { try { checkAch('Endless 25', 'МАРАФОНЕЦ'); } catch (e) {} }
+                if (E.streak >= 50) { try { checkAch('Endless 50', 'НЕОСТАНОВИМЫЙ'); } catch (e) {} }
+            }
             updateHud();
             flash('+1 · СЕРИЯ ' + E.streak);
             setTimeout(function () { if (E.running) askNext(); }, 650);
@@ -166,33 +196,132 @@
             setTimeout(function () { if (E.running) { E.locked = false; askNext(); } }, 1150);
             return;
         }
-        gameOver();
+        gameOver(reason);
     }
 
-    function gameOver() {
+    function submitRun() {
+        if (E.submitted) return;
+        E.submitted = true;
+        if (typeof LEADERBOARD_API_URL === 'undefined' || !LEADERBOARD_API_URL) return;
+        var key = null;
+        try { key = typeof leaderboardPlayerKey === 'function' ? leaderboardPlayerKey() : null; } catch (e) { key = null; }
+        var name = 'Игрок';
+        try { if (typeof leaderboardMyName === 'function') name = leaderboardMyName(); } catch (e) {}
+        try {
+            if (key) {
+                fetch(LEADERBOARD_API_URL + '/api/score', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ board: BOARD, key: key, name: name, value: E.best })
+                }).catch(function () {});
+            }
+            fetch(LEADERBOARD_API_URL + '/api/counter', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: 'endless_run' })
+            }).catch(function () {});
+        } catch (e) {}
+    }
+
+    function showResult(title) {
+        var panel = $('e-result');
+        if (!panel) return;
+        if ($('e-result-title')) $('e-result-title').textContent = title || 'ЗАБЕГ ОКОНЧЕН';
+        if ($('e-result-streak')) $('e-result-streak').textContent = E.streak;
+        if ($('e-result-best')) $('e-result-best').textContent = E.best;
+        if ($('e-result-coins')) $('e-result-coins').textContent = fmt(E.coins);
+        var revive = $('e-revive');
+        if (revive) revive.hidden = E.usedRevive || E.streak <= 0;
+        panel.hidden = false;
+    }
+
+    function hideOverlays() {
+        if ($('e-result')) $('e-result').hidden = true;
+        if ($('e-intro')) $('e-intro').hidden = true;
+    }
+
+    function gameOver(reason) {
         E.running = false; stopTimer();
+        if (typeof AudioManager !== 'undefined' && AudioManager.lose) { try { AudioManager.lose(); } catch (e) {} }
         if (typeof syncData === 'function') { try { syncData(); } catch (e) {} }
         markBestOnButton();
-        if (typeof showPopup === 'function') {
-            try { showPopup('ЗАБЕГ ОКОНЧЕН. СЕРИЯ: ' + E.streak + ' · В БАНК: +' + fmt(E.coins)); } catch (e) {}
+        submitRun();
+        showResult(reason === 'ВРЕМЯ ВЫШЛО' ? 'ВРЕМЯ ВЫШЛО' : 'ЗАБЕГ ОКОНЧЕН');
+    }
+
+    function beginRun() {
+        buildPool();
+        if (!pool.length) { if (typeof showPopup === 'function') showPopup('Нет вопросов для режима'); return; }
+        hideOverlays();
+        E.running = true;
+        E.deck = buildDeck(); E.pos = 0;
+        E.streak = 0; E.coins = 0; E.shield = 1; E.used5050 = false; E.usedRevive = false; E.submitted = false;
+        E.locked = false;
+        E.best = loadBest();
+        var b = $('e-5050'); if (b) b.disabled = false;
+        updateHud();
+        if (!introSeen()) {
+            E.introPage = 0;
+            renderIntro();
+            if ($('e-intro')) $('e-intro').hidden = false;
+            return;
         }
-        setTimeout(function () {
-            if (typeof startTransition === 'function') startTransition('scene-start');
-            if (typeof updateMenuUI === 'function') { try { updateMenuUI(); } catch (e) {} }
-        }, 900);
+        askNext();
+    }
+
+    function renderIntro() {
+        var text = $('e-intro-text');
+        if (text) text.innerHTML = INTRO_PAGES[E.introPage];
+        if ($('e-intro-page')) $('e-intro-page').textContent = (E.introPage + 1) + ' / ' + INTRO_PAGES.length;
+        var next = $('e-intro-next');
+        if (next) next.textContent = E.introPage === INTRO_PAGES.length - 1 ? 'НАЧАТЬ' : 'ДАЛЕЕ';
+    }
+
+    function introNext() {
+        if (E.introPage < INTRO_PAGES.length - 1) {
+            E.introPage++;
+            renderIntro();
+            return;
+        }
+        markIntroSeen();
+        if ($('e-intro')) $('e-intro').hidden = true;
+        askNext();
+    }
+
+    function revive() {
+        if (E.usedRevive || E.streak <= 0) return;
+        E.usedRevive = true;
+        var reviveBtn = $('e-revive'); if (reviveBtn) reviveBtn.hidden = true;
+        var grant = function () {
+            E.shield = Math.max(E.shield, 1);
+            E.running = true;
+            E.locked = false;
+            hideOverlays();
+            updateHud();
+            if (typeof Music !== 'undefined' && Music.setScene) { try { Music.setScene('scene-gameplay'); } catch (e) {} }
+            askNext();
+        };
+        if (typeof showRewarded === 'function') {
+            showRewarded(grant);
+        } else {
+            grant();
+        }
+    }
+
+    function leaveToMenu() {
+        E.running = false; stopTimer();
+        markBestOnButton();
+        submitRun();
+        if (typeof syncData === 'function') { try { syncData(); } catch (e) {} }
+        hideOverlays();
+        if (typeof startTransition === 'function') startTransition('scene-start');
+        if (typeof updateMenuUI === 'function') { try { updateMenuUI(); } catch (e) {} }
     }
 
     window.EndlessMode = {
         start: function () {
-            buildPool();
-            if (!pool.length) { if (typeof showPopup === 'function') showPopup('Нет вопросов для режима'); return; }
-            E.running = true;
-            E.deck = buildDeck(); E.pos = 0;
-            E.streak = 0; E.coins = 0; E.shield = 1; E.used5050 = false; E.locked = false;
-            E.best = loadBest();
-            var b = $('e-5050'); if (b) b.disabled = false;
-            updateHud();
-            askNext();
+            beginRun();
+            if (typeof Music !== 'undefined' && Music.setScene) { try { Music.setScene('scene-gameplay'); } catch (e) {} }
         },
         fiftyFifty: function () {
             if (!E.running || E.locked || E.used5050 || !E.cur) return;
@@ -207,11 +336,11 @@
             });
         },
         quit: function () {
-            if (!E.running) return;
-            E.running = false; stopTimer();
-            markBestOnButton();
-            if (typeof showPopup === 'function') { try { showPopup('ЗАБЕГ ОКОНЧЕН. СЕРИЯ: ' + E.streak); } catch (e) {} }
-            if (typeof startTransition === 'function') startTransition('scene-start');
+            if (E.running) {
+                E.running = false; stopTimer();
+                if (typeof showPopup === 'function') { try { showPopup('ЗАБЕГ ОКОНЧЕН. СЕРИЯ: ' + E.streak); } catch (e) {} }
+            }
+            leaveToMenu();
         }
     };
 
@@ -233,11 +362,19 @@
             anchor.parentNode.insertBefore(n, anchor);
         });
 
-        // привязка кнопок подсказок без inline-обработчиков
         var fifty = document.querySelector('[data-action="5050"]');
         var quit = document.querySelector('[data-action="quit"]');
         if (fifty) fifty.addEventListener('click', window.EndlessMode.fiftyFifty);
         if (quit) quit.addEventListener('click', function () { window.EndlessMode.quit(); });
+
+        var introNextBtn = $('e-intro-next');
+        if (introNextBtn) introNextBtn.addEventListener('click', introNext);
+        var reviveBtn = $('e-revive');
+        if (reviveBtn) reviveBtn.addEventListener('click', revive);
+        var againBtn = $('e-again');
+        if (againBtn) againBtn.addEventListener('click', function () { beginRun(); if (typeof Music !== 'undefined' && Music.setScene) { try { Music.setScene('scene-gameplay'); } catch (e) {} } });
+        var menuBtn = $('e-menu');
+        if (menuBtn) menuBtn.addEventListener('click', leaveToMenu);
 
         // кнопка в главном меню
         var store = document.querySelector('[data-testid="store-btn"]');

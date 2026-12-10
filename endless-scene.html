@@ -1,5 +1,5 @@
 <style>
-#scene-endless { padding: 16px 20px 14px; }
+#scene-endless { padding: 16px 20px 14px; position: relative; }
 .e-hud { display:flex; gap:8px; font-size:9px; }
 .e-hud .e-cell { flex:1; text-align:center; border:2px solid var(--border-normal); background:rgba(255,255,255,.04); padding:7px 4px; }
 .e-hud .e-cell b { display:block; color:var(--text-orange); font-size:15px; margin-top:5px; }
@@ -15,13 +15,28 @@
 .e-answer.correct { background:rgba(34,197,94,.25); border-color:#22c55e; color:#fff; }
 .e-answer.wrong { background:rgba(239,68,68,.25); border-color:#ef4444; color:#fff; }
 .e-answer.dim { opacity:.25; }
-.e-lifelines { display:flex; gap:10px; margin-top:auto; padding-top:0; }
+.e-lifelines { display:flex; gap:10px; padding-top:0; }
 .e-lifelines button { font-family:var(--font-main); flex:1; cursor:pointer; font-size:9px; padding:10px 6px; background:transparent; color:var(--text-orange); border:2px solid var(--border-normal); }
 .e-lifelines button:hover:not(:disabled) { border-color:var(--text-orange); }
 .e-lifelines button:disabled { opacity:.3; cursor:not-allowed; }
 .e-flash { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; }
 .e-flash span { font-size:18px; color:var(--text-orange); opacity:0; transition:opacity .2s; text-align:center; line-height:1.6; }
 .e-flash span.show { opacity:1; }
+
+.e-overlay { position:absolute; inset:0; z-index:20; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.86); }
+.e-overlay[hidden] { display:none !important; }
+.e-panel { width:520px; max-width:90%; border:3px solid var(--border-normal); background:#0b0f17; padding:18px 20px 16px; box-sizing:border-box; text-align:center; }
+.e-panel-title { font-size:14px; color:var(--text-orange); letter-spacing:1px; line-height:1.5; }
+.e-panel-text { font-size:10px; line-height:1.9; color:#cbd5e1; text-align:left; margin-top:12px; min-height:120px; text-transform:none; }
+.e-panel-actions { display:flex; flex-direction:column; gap:8px; margin-top:14px; }
+.e-panel-actions button { font-family:var(--font-main); cursor:pointer; font-size:10px; padding:11px 8px; background:transparent; color:var(--text-white); border:2px solid var(--border-normal); }
+.e-panel-actions button:hover { border-color:var(--text-orange); }
+.e-panel-actions button.primary { color:#000; background:var(--text-orange); border-color:var(--text-orange); }
+.e-panel-actions button.revive { color:#22c55e; border-color:#22c55e; }
+.e-panel-hint { font-size:8px; color:#6b7280; margin-top:10px; }
+.e-stats { display:flex; gap:8px; margin-top:14px; }
+.e-stats > div { flex:1; border:2px solid var(--border-normal); padding:8px 4px; font-size:8px; color:#94a3b8; }
+.e-stats b { display:block; font-size:15px; color:var(--text-orange); margin-top:5px; }
 </style>
 <div id="scene-endless" class="scene">
     <div class="e-hud">
@@ -39,4 +54,31 @@
         <button type="button" data-action="quit">СДАТЬСЯ</button>
     </div>
     <div class="e-flash"><span id="e-flash"></span></div>
+
+    <div class="e-overlay" id="e-intro" hidden>
+        <div class="e-panel">
+            <div class="e-panel-title">БЕСКОНЕЧНАЯ ДОРОГА</div>
+            <div class="e-panel-text" id="e-intro-text"></div>
+            <div class="e-panel-actions">
+                <button type="button" class="primary" id="e-intro-next">ДАЛЕЕ</button>
+            </div>
+            <div class="e-panel-hint" id="e-intro-page">1 / 2</div>
+        </div>
+    </div>
+
+    <div class="e-overlay" id="e-result" hidden>
+        <div class="e-panel">
+            <div class="e-panel-title" id="e-result-title">ЗАБЕГ ОКОНЧЕН</div>
+            <div class="e-stats">
+                <div>СЕРИЯ<b id="e-result-streak">0</b></div>
+                <div>РЕКОРД<b id="e-result-best">0</b></div>
+                <div>МОНЕТЫ<b id="e-result-coins">0</b></div>
+            </div>
+            <div class="e-panel-actions">
+                <button type="button" class="revive" id="e-revive">ВТОРОЙ ШАНС ЗА РЕКЛАМУ</button>
+                <button type="button" class="primary" id="e-again">ЕЩЁ РАЗ</button>
+                <button type="button" id="e-menu">В МЕНЮ</button>
+            </div>
+        </div>
+    </div>
 </div>

@@ -4,8 +4,11 @@
 const BOARDS = {
     xp_board: 100000000,
     bank_board: 1000000000000,
-    pvp_board: 100000
+    pvp_board: 100000,
+    endless_board: 100000
 };
+
+const COUNTERS = ['endless_run'];
 
 const CORS = {
     'Access-Control-Allow-Origin': '*',
@@ -31,6 +34,13 @@ function validKey(value) {
     return typeof value === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(value);
 }
 
+async function hashIp(ip) {
+    if (!ip) return null;
+    const data = new TextEncoder().encode(ip);
+    const buf = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
 export default {
     async fetch(request, env) {
         const url = new URL(request.url);
@@ -41,6 +51,22 @@ export default {
 
         if (url.pathname === '/api/health') {
             return json({ ok: true, boards: Object.keys(BOARDS) });
+        }
+
+        if (url.pathname === '/api/stats' && request.method === 'GET') {
+            const ips = await env.DB.prepare('SELECT COUNT(*) AS total FROM ips').first();
+            const scores = await env.DB.prepare('SELECT COUNT(*) AS total FROM scores').first();
+            const byBoard = {};
+            for (const b of Object.keys(BOARDS)) {
+                const r = await env.DB.prepare('SELECT COUNT(*) AS total FROM scores WHERE board = ?').bind(b).first();
+                byBoard[b] = r ? r.total : 0;
+            }
+            const counters = {};
+            try {
+                const rows = await env.DB.prepare('SELECT name, value FROM counters').all();
+                (rows.results || []).forEach(row => { counters[row.name] = row.value; });
+            } catch (e) {}
+            return json({ unique_ips: ips ? ips.total : 0, total_scores: scores ? scores.total : 0, by_board: byBoard, counters });
         }
 
         if (url.pathname === '/api/leaderboard' && request.method === 'GET') {
@@ -102,6 +128,19 @@ export default {
                      updated_at = excluded.updated_at`
             ).bind(board, body.key, name, value, now).run();
 
+            // Записываем хэш IP (не сам IP) для подсчёта уникальных адресов.
+            try {
+                const ip = request.headers.get('CF-Connecting-IP') || request.headers.get('X-Forwarded-For') || '';
+                const cleanIp = ip.split(',')[0].trim();
+                const h = await hashIp(cleanIp);
+                if (h) {
+                    await env.DB.prepare(
+                        `INSERT INTO ips (ip_hash, first_seen) VALUES (?, ?)
+                         ON CONFLICT(ip_hash) DO NOTHING`
+                    ).bind(h, now).run();
+                }
+            } catch (e) {}
+
             const mine = await env.DB.prepare(
                 'SELECT value FROM scores WHERE board = ? AND player_key = ?'
             ).bind(board, body.key).first();
@@ -115,6 +154,25 @@ export default {
                 value: mine ? mine.value : value,
                 rank: (better ? better.total : 0) + 1
             });
+        }
+
+        if (url.pathname === '/api/counter' && request.method === 'POST') {
+            let body;
+            try {
+                body = await request.json();
+            } catch (err) {
+                return json({ error: 'bad_json' }, 400);
+            }
+            const name = body && body.name;
+            if (COUNTERS.indexOf(name) === -1) return json({ error: 'bad_counter' }, 400);
+
+            await env.DB.prepare(
+                `INSERT INTO counters (name, value) VALUES (?, 1)
+                 ON CONFLICT(name) DO UPDATE SET value = counters.value + 1`
+            ).bind(name).run();
+
+            const row = await env.DB.prepare('SELECT value FROM counters WHERE name = ?').bind(name).first();
+            return json({ name, value: row ? row.value : 1 });
         }
 
         return json({ error: 'not_found' }, 404);
