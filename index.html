@@ -2111,6 +2111,7 @@ function loadLocal(renderMenu = true) {
 }
 
 function syncData() {
+    if (typeof pushLeaderboardScores === 'function') pushLeaderboardScores(false);
     // 1. Dual-layer persistence: always write to localStorage for offline fallback
     try {
         localStorage.setItem('retroQuizBank', state.bank);
@@ -3550,6 +3551,97 @@ function openLeaderboard() {
     });
 }
 
+// Адрес сервера общего рейтинга. Пусто — рейтинг работает только локально.
+var LEADERBOARD_API_URL = 'https://doroga-leaderboard.94853gpt.workers.dev';
+var lastLeaderboardPush = 0;
+
+function leaderboardPlayerKey() {
+    try {
+        let key = localStorage.getItem('retroQuizLbKey');
+        if (!key || !/^[a-f0-9]{16,64}$/.test(key)) {
+            key = '';
+            if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+                key = window.crypto.randomUUID().replace(/-/g, '');
+            } else {
+                for (let i = 0; i < 32; i++) key += Math.floor(Math.random() * 16).toString(16);
+            }
+            localStorage.setItem('retroQuizLbKey', key);
+        }
+        return key;
+    } catch (e) {
+        return 'localanonymouskey';
+    }
+}
+
+function leaderboardValue(boardName) {
+    const raw = boardName === 'bank_board' ? state.bank : (boardName === 'pvp_board' ? state.pvpWins : state.xp);
+    return Math.max(0, Math.floor(Number(raw) || 0));
+}
+
+function leaderboardFormat(boardName, value) {
+    const number = Number(value) || 0;
+    if (boardName === 'bank_board') return `${formatBank(number)} 🪙`;
+    if (boardName === 'pvp_board') return `${number} ⚔️`;
+    return `${number.toLocaleString('en-US')} XP`;
+}
+
+function leaderboardMyName() {
+    return (state.playerName && typeof state.playerName === 'string' && state.playerName.trim() !== '')
+        ? state.playerName.trim()
+        : 'Игрок';
+}
+
+function pushLeaderboardScores(force) {
+    if (!LEADERBOARD_API_URL) return;
+    const now = Date.now();
+    if (!force && now - lastLeaderboardPush < 60000) return;
+    lastLeaderboardPush = now;
+    const key = leaderboardPlayerKey();
+    const name = leaderboardMyName();
+    ['xp_board', 'bank_board', 'pvp_board'].forEach(board => {
+        const value = leaderboardValue(board);
+        if (!value) return;
+        fetch(LEADERBOARD_API_URL + '/api/score', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ board: board, key: key, name: name, value: value })
+        }).catch(() => {});
+    });
+}
+
+function renderLeaderboardRows(list, rows, boardName, note) {
+    list.innerHTML = '';
+    if (note) {
+        const noteEl = document.createElement('div');
+        noteEl.style.cssText = 'font-size:9px; color:#888; padding:4px 2px; text-align:center;';
+        noteEl.textContent = note;
+        list.appendChild(noteEl);
+    }
+    const medals = ['🥇', '🥈', '🥉'];
+    rows.forEach((entry, idx) => {
+        const rank = entry.rank || (idx + 1);
+        const div = document.createElement('div');
+        div.className = 'lb-item' + (entry.isMe ? ' lb-me' : '');
+
+        const rankEl = document.createElement('span');
+        rankEl.className = 'lb-rank';
+        rankEl.textContent = medals[rank - 1] || ('#' + rank);
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'lb-name';
+        nameEl.textContent = entry.name;
+
+        const scoreEl = document.createElement('span');
+        scoreEl.className = 'lb-score';
+        scoreEl.textContent = leaderboardFormat(boardName, entry.value);
+
+        div.appendChild(rankEl);
+        div.appendChild(nameEl);
+        div.appendChild(scoreEl);
+        list.appendChild(div);
+    });
+}
+
 function loadLeaderboard(boardName) {
     currentBoard = boardName;
     const list = document.getElementById('lb-list');
@@ -3572,81 +3664,56 @@ function loadLeaderboard(boardName) {
         tabPvp.style.color = boardName === 'pvp_board' ? '#000' : 'var(--text-white)';
     }
 
-    const playerName = (state.playerName && typeof state.playerName === 'string' && state.playerName.trim() !== '')
-        ? state.playerName
-        : 'ВЫ';
+    const myValue = leaderboardValue(boardName);
+    const myName = leaderboardMyName();
 
-    const boards = {
-        xp_board: {
-            npcs: [
-                { name: 'CyberMega', value: 82500 },
-                { name: 'RetroWizard', value: 64200 },
-                { name: '8BitHero', value: 51900 },
-                { name: 'PixelKing', value: 42100 },
-                { name: 'NostalgiaGamer', value: 33500 }
-            ],
-            playerValue: Math.max(0, Number(state.xp) || 0),
-            format: v => `${v.toLocaleString('en-US')} XP`
-        },
-        bank_board: {
-            npcs: [
-                { name: 'CryptoScrooge', value: 850000000 },
-                { name: 'GoldDigger', value: 420000000 },
-                { name: 'LuckyInvestor', value: 150000000 },
-                { name: 'BankBuster', value: 85000000 },
-                { name: 'ThriftRetro', value: 24000000 }
-            ],
-            playerValue: Math.max(0, Number(state.bank) || 0),
-            format: v => `${formatBank(v)} 🪙`
-        },
-        pvp_board: {
-            npcs: [
-                { name: 'MasterMind', value: 184 },
-                { name: 'DuelKing', value: 142 },
-                { name: 'SharpShooter', value: 99 },
-                { name: 'GhostRider', value: 72 },
-                { name: 'SniperScope', value: 48 }
-            ],
-            playerValue: Math.max(0, Number(state.pvpWins) || 0),
-            format: v => `${v} ⚔️`
-        }
+    const showLocal = () => {
+        renderLeaderboardRows(list, [{ name: myName, value: myValue, isMe: true, rank: 1 }], boardName, 'ОБЩИЙ РЕЙТИНГ НЕДОСТУПЕН');
     };
 
-    const board = boards[boardName] || boards.xp_board;
-    const entries = board.npcs.map(npc => ({ name: npc.name, value: npc.value, isMe: false }));
-    entries.push({ name: playerName, value: board.playerValue, isMe: true });
+    if (!LEADERBOARD_API_URL) {
+        showLocal();
+        return;
+    }
 
-    entries.sort((a, b) => {
-        if (b.value !== a.value) return b.value - a.value;
-        return a.isMe ? -1 : (b.isMe ? 1 : 0);
-    });
+    list.innerHTML = '<div class="lb-item"><span class="lb-name">ЗАГРУЗКА...</span></div>';
 
-    const medals = ['🥇', '🥈', '🥉'];
-    entries.forEach((entry, idx) => {
-        const rank = idx + 1;
-        const rankStr = medals[idx] || ('#' + rank);
-        const div = document.createElement('div');
-        div.className = 'lb-item' + (entry.isMe ? ' lb-me' : '');
+    const key = leaderboardPlayerKey();
+    const sendMine = myValue > 0
+        ? fetch(LEADERBOARD_API_URL + '/api/score', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ board: boardName, key: key, name: myName, value: myValue })
+        }).catch(() => {})
+        : Promise.resolve();
 
-        const rankEl = document.createElement('span');
-        rankEl.className = 'lb-rank';
-        rankEl.textContent = rankStr;
-
-        const nameEl = document.createElement('span');
-        nameEl.className = 'lb-name';
-        nameEl.textContent = entry.name;
-
-        const scoreEl = document.createElement('span');
-        scoreEl.className = 'lb-score';
-        scoreEl.textContent = board.format(entry.value);
-
-        div.appendChild(rankEl);
-        div.appendChild(nameEl);
-        div.appendChild(scoreEl);
-        list.appendChild(div);
-    });
+    sendMine
+        .then(() => fetch(
+            LEADERBOARD_API_URL + '/api/leaderboard?board=' + encodeURIComponent(boardName) +
+            '&key=' + encodeURIComponent(key) + '&limit=20'
+        ))
+        .then(response => {
+            if (!response.ok) throw new Error('http ' + response.status);
+            return response.json();
+        })
+        .then(data => {
+            if (!data || !Array.isArray(data.entries)) throw new Error('bad data');
+            const rows = data.entries.map((item, index) => ({
+                name: item.name,
+                value: item.value,
+                isMe: !!(data.me && data.me.rank === index + 1),
+                rank: index + 1
+            }));
+            if (data.me && data.me.rank > rows.length) {
+                rows.push({ name: myName, value: data.me.value, isMe: true, rank: data.me.rank });
+            }
+            if (!rows.length) {
+                rows.push({ name: myName, value: myValue, isMe: true, rank: 1 });
+            }
+            renderLeaderboardRows(list, rows, boardName, '');
+        })
+        .catch(showLocal);
 }
-
 
 // ============================================================
 // DAILY QUESTION

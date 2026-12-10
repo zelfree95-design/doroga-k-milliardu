@@ -1,0 +1,8 @@
+name = "doroga-leaderboard"
+main = "src/worker.js"
+compatibility_date = "2025-06-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "doroga-leaderboard"
+database_id = "9430c5dd-a503-40d9-a7f6-e1f61952434c"
