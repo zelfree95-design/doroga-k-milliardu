@@ -729,6 +729,112 @@ function renderQuestsModal() {
     border-color: #3b82f6;
     color: #3b82f6;
 }
+#pvp-numeric-area {
+    box-sizing: border-box;
+    max-width: 100%;
+    touch-action: pan-x;
+}
+#pvp-numeric-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 36px;
+    margin: 2px 0 4px 0;
+    background: transparent;
+    cursor: pointer;
+    touch-action: pan-x;
+    box-sizing: border-box;
+}
+#pvp-numeric-slider::-webkit-slider-runnable-track {
+    height: 12px;
+    background: #1e293b;
+    border: 2px solid #94a3b8;
+    border-radius: 3px;
+}
+#pvp-numeric-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 34px;
+    height: 34px;
+    margin-top: -13px;
+    background: #fbbf24;
+    border: 3px solid #fff;
+    border-radius: 4px;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.75), 0 0 10px rgba(251,191,36,0.55);
+    cursor: grab;
+}
+#pvp-numeric-slider::-moz-range-track {
+    height: 12px;
+    background: #1e293b;
+    border: 2px solid #94a3b8;
+    border-radius: 3px;
+}
+#pvp-numeric-slider::-moz-range-thumb {
+    width: 34px;
+    height: 34px;
+    background: #fbbf24;
+    border: 3px solid #fff;
+    border-radius: 4px;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.75);
+    cursor: grab;
+}
+#pvp-numeric-range-labels {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    font-size: 9px;
+    color: #94a3b8;
+    margin-bottom: 8px;
+    box-sizing: border-box;
+}
+.pvp-numeric-controls {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    width: 100%;
+    max-width: 100%;
+    margin-bottom: 8px;
+    box-sizing: border-box;
+}
+.num-step-btn {
+    flex: 0 0 auto;
+    min-width: 44px;
+    padding: 6px 8px;
+    font-size: 13px;
+    white-space: nowrap;
+    background: #1e293b;
+    color: #fbbf24;
+    border: 3px solid #64748b;
+    box-sizing: border-box;
+}
+#pvp-numeric-input {
+    flex: 1 1 0;
+    min-width: 0;
+    width: 100%;
+    font-family: var(--font-main);
+    font-size: 20px;
+    text-align: center;
+    background: #222;
+    color: var(--text-white);
+    border: 3px solid #555;
+    padding: 6px 4px;
+    box-sizing: border-box;
+    -moz-appearance: textfield;
+}
+#pvp-numeric-input::-webkit-inner-spin-button,
+#pvp-numeric-input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+#pvp-numeric-submit {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    background: #22c55e;
+    color: var(--bg-dark);
+    font-size: 14px;
+    padding: 8px 12px;
+    box-sizing: border-box;
+}
 </style>
 
     <style>
@@ -1091,11 +1197,14 @@ function renderQuestsModal() {
             <div id="pvp-answers-grid" class="answers-grid" style="margin-top:20px;">
             </div>
             
-            <div id="pvp-numeric-area" style="display:none; flex-direction:column; align-items:center; margin-top:10px; width:100%;">
-                <input type="range" id="pvp-numeric-slider" style="width:100%; margin-bottom:8px;">
-                <div id="pvp-numeric-controls" style="display:flex; gap:10px; width:100%; margin-bottom:8px;">
-                    <input type="number" id="pvp-numeric-input" style="flex:1; font-family:var(--font-main); font-size:24px; text-align:center; background:#222; color:var(--text-white); border:2px solid #555;">
-                    <button class="btn" id="pvp-numeric-submit" style="background:#22c55e; color:var(--bg-dark); font-size:18px; padding:8px 16px;">ОТВЕТИТЬ</button>
+            <div id="pvp-numeric-area" style="display:none; flex-direction:column; align-items:center; margin-top:8px; width:100%;">
+                <input type="range" id="pvp-numeric-slider">
+                <div id="pvp-numeric-range-labels"><span id="pvp-num-min">0</span><span id="pvp-num-max">100</span></div>
+                <div id="pvp-numeric-controls" class="pvp-numeric-controls">
+                    <button type="button" class="btn num-step-btn" id="pvp-num-dec" aria-label="Уменьшить">-</button>
+                    <input type="number" id="pvp-numeric-input" inputmode="numeric">
+                    <button type="button" class="btn num-step-btn" id="pvp-num-inc" aria-label="Увеличить">+</button>
+                    <button type="button" class="btn" id="pvp-numeric-submit">ОТВЕТИТЬ</button>
                 </div>
                 
                 <!-- Clean pixel retro target card -->
@@ -1611,9 +1720,9 @@ document.addEventListener('contextmenu', e => e.preventDefault());
 // Disable image dragging
 document.addEventListener('dragstart', e => e.preventDefault());
 
-// Block iOS Safari overscroll bounce while preserving inner scrollable elements
+// Block iOS Safari overscroll bounce while preserving inner scrollable elements & interactive slider
 document.addEventListener('touchmove', e => {
-    if (!e.target.closest('#ach-list, #lb-list, #scene-quests, #themes-container, #scene-store')) {
+    if (!e.target.closest('#ach-list, #lb-list, #scene-quests, #themes-container, #scene-store, #pvp-numeric-slider, #pvp-numeric-area')) {
         e.preventDefault();
     }
 }, { passive: false });
@@ -3795,7 +3904,9 @@ let pvpState = {
     enemyNumericAns: null,
     hasAnswered: false,
     enemyHasAnswered: false,
-    isNumeric: false
+    isNumeric: false,
+    usedChoiceByTheme: {},
+    usedNumericByTheme: {}
 };
 
 function initPvPDuel() {
@@ -3805,6 +3916,8 @@ function initPvPDuel() {
     pvpState.playerHp = PVP_MAX_HP;
     pvpState.enemyHp = PVP_MAX_HP;
     pvpState.turn = Math.random() > 0.5 ? 'player' : 'enemy';
+    pvpState.usedChoiceByTheme = {};
+    pvpState.usedNumericByTheme = {};
     
     document.getElementById('pvp-player-hp').style.width = '100%';
 
@@ -3921,19 +4034,42 @@ function startPvPQuestion(themeId) {
     document.getElementById('pvp-question-area').style.display = 'flex';
 
     pvpState.themeId = themeId;
-    
-    // 50% chance for a numeric sniper question, ONLY if numeric questions exist
-    let numPool = db.questions['numeric'];
-    pvpState.isNumeric = (Math.random() < 0.5) && (numPool && numPool.length > 0);
+
+    // 50% chance for a numeric sniper question strictly matching the selected themeId
+    const themedNumPool = (db.numericByTheme && Array.isArray(db.numericByTheme[themeId])) ? db.numericByTheme[themeId] : [];
+    const fallbackNumPool = Array.isArray(db.questions['numeric']) ? db.questions['numeric'] : [];
+    const activeNumPool = themedNumPool.length > 0 ? themedNumPool : [];
+    pvpState.isNumeric = (Math.random() < 0.5) && (activeNumPool.length > 0);
     if (typeof window !== 'undefined' && window.__forceNonNumeric) pvpState.isNumeric = false;
-    if (typeof window !== 'undefined' && window.__forceNumeric && numPool && numPool.length > 0) pvpState.isNumeric = true;
-    
+    if (typeof window !== 'undefined' && window.__forceNumeric) {
+        pvpState.isNumeric = (activeNumPool.length > 0 || fallbackNumPool.length > 0);
+    }
+
     if (pvpState.isNumeric) {
-        let qData = numPool[Math.floor(Math.random() * numPool.length)];
+        const numSource = activeNumPool.length > 0 ? activeNumPool : fallbackNumPool;
+        if (!pvpState.usedNumericByTheme) pvpState.usedNumericByTheme = {};
+        if (!pvpState.usedNumericByTheme[themeId]) pvpState.usedNumericByTheme[themeId] = new Set();
+        let availIndices = numSource.map((_, idx) => idx).filter(idx => !pvpState.usedNumericByTheme[themeId].has(idx));
+        if (availIndices.length === 0) {
+            pvpState.usedNumericByTheme[themeId].clear();
+            availIndices = numSource.map((_, idx) => idx);
+        }
+        const pickedIdx = availIndices[Math.floor(Math.random() * availIndices.length)];
+        pvpState.usedNumericByTheme[themeId].add(pickedIdx);
+        let qData = numSource[pickedIdx];
         pvpState.qData = { q: qData[0], ans: qData[1], min: qData[2], max: qData[3] };
     } else {
         let pool = db.questions[themeId];
-        let qFlat = pool[Math.floor(Math.random() * pool.length)];
+        if (!pvpState.usedChoiceByTheme) pvpState.usedChoiceByTheme = {};
+        if (!pvpState.usedChoiceByTheme[themeId]) pvpState.usedChoiceByTheme[themeId] = new Set();
+        let availIndices = pool.map((_, idx) => idx).filter(idx => !pvpState.usedChoiceByTheme[themeId].has(idx));
+        if (availIndices.length === 0) {
+            pvpState.usedChoiceByTheme[themeId].clear();
+            availIndices = pool.map((_, idx) => idx);
+        }
+        const pickedIdx = availIndices[Math.floor(Math.random() * availIndices.length)];
+        pvpState.usedChoiceByTheme[themeId].add(pickedIdx);
+        let qFlat = pool[pickedIdx];
         let answers = qFlat.slice(1);
         let correctStr = answers[0];
         answers.sort(() => Math.random() - 0.5);
@@ -4010,22 +4146,79 @@ function startPvPQuestion(themeId) {
         }
         
         let slider = document.getElementById('pvp-numeric-slider');
+        let rangeLabels = document.getElementById('pvp-numeric-range-labels');
         let inputControls = document.getElementById('pvp-numeric-controls');
         let input = document.getElementById('pvp-numeric-input');
+        let decBtn = document.getElementById('pvp-num-dec');
+        let incBtn = document.getElementById('pvp-num-inc');
         if (slider) slider.style.display = 'block';
+        if (rangeLabels) rangeLabels.style.display = 'flex';
         if (inputControls) inputControls.style.display = 'flex';
         if (submitBtn) { submitBtn.style.display = 'block'; submitBtn.disabled = false; }
-        
-        slider.min = pvpState.qData.min;
-        slider.max = pvpState.qData.max;
+
+        const minVal = pvpState.qData.min;
+        const maxVal = pvpState.qData.max;
+        const range = maxVal - minVal;
+        document.getElementById('pvp-num-min').textContent = String(minVal);
+        document.getElementById('pvp-num-max').textContent = String(maxVal);
+
+        slider.min = minVal;
+        slider.max = maxVal;
+        slider.step = 1;
+        input.min = minVal;
+        input.max = maxVal;
         // Randomize starting position to prevent instant-submit exploit
-        const range = pvpState.qData.max - pvpState.qData.min;
-        slider.value = Math.round(pvpState.qData.min + Math.random() * range);
+        slider.value = Math.round(minVal + Math.random() * range);
         input.value = slider.value;
-        
-        slider.oninput = () => input.value = slider.value;
-        input.oninput = () => slider.value = input.value;
-        
+
+        const syncNumericVal = (v) => {
+            const clamped = Math.max(minVal, Math.min(maxVal, Math.round(v)));
+            slider.value = clamped;
+            input.value = clamped;
+        };
+
+        slider.oninput = () => { input.value = slider.value; };
+        input.oninput = () => {
+            const parsed = parseInt(input.value, 10);
+            if (!Number.isNaN(parsed)) {
+                slider.value = Math.max(minVal, Math.min(maxVal, parsed));
+            }
+        };
+
+        // Scaled-container-safe pointer scrubbing so touch & mouse dragging works reliably at any scale
+        const applyPointerToSlider = (clientX) => {
+            if (slider.disabled) return;
+            const rect = slider.getBoundingClientRect();
+            if (!rect.width) return;
+            const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+            syncNumericVal(minVal + ratio * range);
+        };
+        let isScrubbing = false;
+        slider.onpointerdown = (e) => {
+            if (slider.disabled) return;
+            isScrubbing = true;
+            try { slider.setPointerCapture(e.pointerId); } catch {}
+            applyPointerToSlider(e.clientX);
+        };
+        slider.onpointermove = (e) => {
+            if (!isScrubbing || slider.disabled) return;
+            applyPointerToSlider(e.clientX);
+        };
+        slider.onpointerup = () => { isScrubbing = false; };
+        slider.onpointercancel = () => { isScrubbing = false; };
+
+        const btnStep = range >= 10000 ? 250 : (range >= 1000 ? 25 : (range >= 150 ? 5 : 1));
+        if (decBtn) {
+            decBtn.disabled = false;
+            decBtn.textContent = btnStep > 1 ? `-${btnStep}` : '-';
+            decBtn.onclick = () => syncNumericVal(getClampedPvpNumericInput() - btnStep);
+        }
+        if (incBtn) {
+            incBtn.disabled = false;
+            incBtn.textContent = btnStep > 1 ? `+${btnStep}` : '+';
+            incBtn.onclick = () => syncNumericVal(getClampedPvpNumericInput() + btnStep);
+        }
+
         document.getElementById('pvp-numeric-submit').onclick = () => {
             handlePvPAnswer(getClampedPvpNumericInput());
         };
@@ -4170,6 +4363,10 @@ function handlePvPAnswer(val) {
         document.getElementById('pvp-numeric-submit').disabled = true;
         document.getElementById('pvp-numeric-slider').disabled = true;
         document.getElementById('pvp-numeric-input').disabled = true;
+        const decBtn = document.getElementById('pvp-num-dec');
+        const incBtn = document.getElementById('pvp-num-inc');
+        if (decBtn) decBtn.disabled = true;
+        if (incBtn) incBtn.disabled = true;
     } else {
         pvpState.playerAnswerIndex = val;
         pvpState.playerCorrect = (val === pvpState.qData.correct);
@@ -4213,8 +4410,10 @@ function animateTriviadorReveal(onComplete) {
 
     // Hide slider and input controls on reveal
     const slider = document.getElementById('pvp-numeric-slider');
+    const rangeLabels = document.getElementById('pvp-numeric-range-labels');
     const inputControls = document.getElementById('pvp-numeric-controls');
     if (slider) slider.style.display = 'none';
+    if (rangeLabels) rangeLabels.style.display = 'none';
     if (inputControls) inputControls.style.display = 'none';
 
     if (reveal) reveal.style.display = 'flex';
