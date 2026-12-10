@@ -1619,6 +1619,9 @@ const Music = (() => {
         ensure();
         tryPlay(current === 'game' ? gameAudio : menuAudio);
     }
+    // Оба трека скачиваются сразу при запуске, чтобы первый клик включал музыку без паузы.
+    ensure();
+
     document.addEventListener('pointerdown', unlock, { once: true, passive: true });
     document.addEventListener('keydown', unlock, { once: true });
 
