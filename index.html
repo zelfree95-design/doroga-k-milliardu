@@ -3586,9 +3586,15 @@ function leaderboardFormat(boardName, value) {
 }
 
 function leaderboardMyName() {
-    return (state.playerName && typeof state.playerName === 'string' && state.playerName.trim() !== '')
+    const base = (state.playerName && typeof state.playerName === 'string' && state.playerName.trim() !== '')
         ? state.playerName.trim()
         : 'Игрок';
+    // Игроки без входа в Пикабу раньше все назывались «Гость» и сливались в одну строку.
+    // Добавляем короткий кусок их личного ключа, чтобы каждый был уникален.
+    if (base === 'Гость') {
+        return 'Гость ' + leaderboardPlayerKey().slice(0, 4);
+    }
+    return base;
 }
 
 function pushLeaderboardScores(force) {
