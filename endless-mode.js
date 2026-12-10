@@ -219,7 +219,7 @@
         var rec = loadBest();
         var b = document.querySelector('[data-testid="endless-btn"]');
         if (b && rec > 0) {
-            b.innerHTML = '♾ БЕСКОНЕЧНАЯ ДОРОГА<span style="font-size:9px;color:#94a3b8;margin-top:3px;">РЕКОРД: ' + rec + '</span>';
+            b.innerHTML = 'БЕСКОНЕЧНАЯ ДОРОГА<span style="font-size:8px;line-height:1;letter-spacing:0;color:#94a3b8;margin-top:2px;">РЕКОРД: ' + rec + '</span>';
         }
     }
 
@@ -245,8 +245,8 @@
             var btn = document.createElement('button');
             btn.setAttribute('data-testid', 'endless-btn');
             btn.type = 'button';
-            btn.style.cssText = 'font-family:var(--font-main);font-size:14px;border-color:#22c55e;color:#22c55e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;';
-            btn.innerHTML = '♾ БЕСКОНЕЧНАЯ ДОРОГА';
+            btn.style.cssText = 'font-family:var(--font-main);font-size:12px;line-height:1.25;letter-spacing:0;border-color:#22c55e;color:#22c55e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:54px;padding:6px 8px;';
+            btn.innerHTML = 'БЕСКОНЕЧНАЯ ДОРОГА';
             btn.addEventListener('click', function () {
                 if (typeof startTransition === 'function') startTransition('scene-endless', function () { window.EndlessMode.start(); });
             });

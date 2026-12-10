@@ -1554,105 +1554,70 @@ const AudioManager = {
 
 // 16-bit Soundtrack
 const Music = (() => {
-    const BPM = 140;
-    const BEAT = 60 / BPM;
-    // Melody notes (frequencies)
-    const E4=329.63, G4=392, A4=440, B4=493.88, C5=523.25, D5=587.33, E5=659.25, G5=783.99, REST=0;
-    const melody = [
-        E5,REST,E5,REST, C5,REST,E5,REST,
-        G5,REST,REST,REST, G4,REST,REST,REST,
-        C5,REST,REST,G4, REST,REST,E4,REST,
-        A4,REST,B4,REST, D5,REST,A4,REST,
-    ];
-    const bass = [
-        C5,REST,C5,REST, G4,REST,G4,REST,
-        A4,REST,A4,REST, F4=349.23,REST,F4,REST,
-    ];
-    let melodyTimeout = null;
-    let bassTimeout = null;
-    let drumInterval = null;
-    let isPlaying = false;
+    // Два тихих зацикленных трека: меню и игра.
+    const TRACK_MENU = 'audio/menu.mp3';
+    const TRACK_GAME = 'audio/game.mp3';
+    const VOLUME_MENU = 0.10;   // очень тихо — специально
+    const VOLUME_GAME = 0.13;
+    let menuAudio = null;
+    let gameAudio = null;
+    let current = 'menu';
 
-    function playNote(freq, vol, dur) {
-        if (!freq || freq === REST) return;
-        if (isMuted || isDocumentHidden() || state.isPaused || state.isAdPlaying) return;
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'square';
-        osc.frequency.value = freq;
-        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + dur);
+    function make(src) {
+        const a = new Audio(src);
+        a.loop = true;
+        a.preload = 'auto';
+        return a;
     }
-
-    function playDrum(isKick) {
-        if (isMuted || isDocumentHidden() || state.isPaused || state.isAdPlaying) return;
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        if (isKick) {
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(150, audioCtx.currentTime);
-            osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.15);
-            gain.gain.setValueAtTime(0.007, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+    function ensure() {
+        if (!menuAudio) { menuAudio = make(TRACK_MENU); menuAudio.volume = VOLUME_MENU; }
+        if (!gameAudio) { gameAudio = make(TRACK_GAME); gameAudio.volume = VOLUME_GAME; }
+    }
+    function canPlay() {
+        return !isMuted && !isDocumentHidden() && !state.isPaused && !state.isAdPlaying;
+    }
+    function tryPlay(el) {
+        if (!el || !canPlay()) return;
+        const p = el.play();
+        if (p && p.catch) p.catch(() => {});
+    }
+    function pauseAll() {
+        if (menuAudio) menuAudio.pause();
+        if (gameAudio) gameAudio.pause();
+    }
+    function setScene(scene) {
+        ensure();
+        if (scene === 'scene-gameplay') {
+            if (current !== 'game') { pauseAll(); current = 'game'; }
+            tryPlay(gameAudio);
         } else {
-            osc.type = 'square';
-            osc.frequency.value = 800;
-            gain.gain.setValueAtTime(0.008, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+            if (current !== 'menu') { pauseAll(); current = 'menu'; }
+            tryPlay(menuAudio);
         }
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.2);
     }
-
-    let melodyIdx = 0;
-    let bassIdx = 0;
-    let drumBeat = 0;
-
-    function loopMelody() {
-        if (!isPlaying) return;
-        playNote(melody[melodyIdx], 0.007, BEAT * 0.8);
-        melodyIdx = (melodyIdx + 1) % melody.length;
-        melodyTimeout = setTimeout(loopMelody, BEAT * 1000);
+    function unlock() {
+        ensure();
+        tryPlay(current === 'game' ? gameAudio : menuAudio);
     }
+    document.addEventListener('pointerdown', unlock, { once: true, passive: true });
+    document.addEventListener('keydown', unlock, { once: true });
 
-    function loopBass() {
-        if (!isPlaying) return;
-        playNote(bass[bassIdx] / 2, 0.01, BEAT * 1.8);
-        bassIdx = (bassIdx + 1) % bass.length;
-        bassTimeout = setTimeout(loopBass, BEAT * 2 * 1000);
-    }
-
-    function loopDrum() {
-        if (!isPlaying) return;
-        if (drumBeat % 4 === 0 || drumBeat % 4 === 2) playDrum(true);
-        else playDrum(false);
-        drumBeat++;
+    // Доступ к состоянию музыки только в dev-режиме.
+    if (/(?:\?|&)dev(?:=1|=true|=yes)?(?:&|$)/.test(location.search)) {
+        window.__musicState = function () {
+            return {
+                current: current,
+                menu: menuAudio ? { paused: menuAudio.paused, volume: menuAudio.volume } : null,
+                game: gameAudio ? { paused: gameAudio.paused, volume: gameAudio.volume } : null
+            };
+        };
     }
 
     return {
-        start() {
-            if (isPlaying) return;
-            isPlaying = true;
-            melodyIdx = 0; bassIdx = 0; drumBeat = 0;
-            if (audioCtx.state === 'suspended' && !isMuted && !isDocumentHidden() && !state.isPaused && !state.isAdPlaying) audioCtx.resume();
-            loopMelody();
-            loopBass();
-            drumInterval = setInterval(loopDrum, BEAT * 1000);
-        },
-        stop() {
-            isPlaying = false;
-            clearTimeout(melodyTimeout);
-            clearTimeout(bassTimeout);
-            clearInterval(drumInterval);
-        }
+        start() { setScene(state.currentScene === 'scene-gameplay' ? 'scene-gameplay' : 'menu'); },
+        stop() { pauseAll(); },
+        setScene,
+        setVolume(v) { ensure(); menuAudio.volume = v; gameAudio.volume = v; }
     };
 })();
 
@@ -1708,7 +1673,7 @@ function toggleMute() {
         btn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>';
         if(!state.isPaused && !state.isAdPlaying && !isDocumentHidden()) {
             if (audioCtx && audioCtx.state !== 'closed') audioCtx.resume().catch(() => {});
-            if (state.currentScene === 'scene-gameplay') Music.start();
+            if (typeof Music !== 'undefined') { try { Music.setScene(state.currentScene); } catch (e) {} }
         }
     }
 }
@@ -2598,6 +2563,7 @@ function startTransition(targetScene, setupCallback = null) {
             const target = document.getElementById(targetScene);
             if (target) target.classList.add('active');
             state.currentScene = targetScene;
+            if (typeof Music !== 'undefined') { try { Music.setScene(targetScene); } catch (e) {} }
             updateMenuUI();
         } catch (e) {
             console.error("Transition Error:", e);
@@ -2615,7 +2581,6 @@ function startTransition(targetScene, setupCallback = null) {
             if (startBank) startBank.textContent = formatBank(state.bank);
             const sb = document.getElementById('shop-bank');
             if (sb) sb.textContent = 'ВАШ БАНК: ' + formatBank(state.bank);
-            Music.stop();
         }
         if (targetScene === 'scene-gameplay') {
             if (!isDocumentHidden() && !state.isAdPlaying) {
