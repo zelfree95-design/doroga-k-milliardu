@@ -587,7 +587,10 @@ function renderQuestsModal() {
             box-sizing: border-box;
         }
         #scene-quests.active { display: flex; }
+        #scene-tutorial h2 { font-size: 15px; line-height: 1.4; }
+        #tut-content { word-spacing: 0.5px; }
         .quest-card {
+            font-family: var(--font-main);
             width: 100%; max-width: 500px; margin: 8px 0;
             border: 3px solid var(--border-normal); padding: 12px;
             background: #1a1a1a; box-sizing: border-box;
@@ -973,7 +976,7 @@ function renderQuestsModal() {
 
     
     <div id="scene-quests" class="scene">
-        <h2 style="font-size:14px; color: var(--text-orange); margin-top:10px; margin-bottom:14px;">📅 ЕЖЕДНЕВНЫЕ ЗАДАНИЯ</h2>
+        <h2 style="font-size:14px; color: var(--text-orange); margin-top:10px; margin-bottom:14px;">ЕЖЕДНЕВНЫЕ ЗАДАНИЯ</h2>
         <div style="width:100%; max-width:500px;">
             <div style="font-size:10px; color: var(--text-white); margin-bottom:8px;">СЕРИЯ ВХОДОВ</div>
             <div id="retention-streak-days" class="streak-box"></div>
@@ -1104,7 +1107,7 @@ function renderQuestsModal() {
 
         <div style="width:550px; max-width:92%; height:1px; background:#444; margin:15px auto;"></div>
 
-        <div style="font-size:10px; color:#888; text-align:center; font-weight:bold; letter-spacing:1px; margin-bottom:5px;">🛒 ОБЫЧНЫЕ ТОВАРЫ</div>
+        <div style="font-size:10px; color:#888; text-align:center; font-weight:bold; letter-spacing:1px; margin-bottom:5px;">ОБЫЧНЫЕ ТОВАРЫ</div>
         <div class="grid-container" id="store-container" style="margin-top: 0;"></div>
         <div class="pagination">
             <button id="store-prev" onclick="storePage--; renderStore();">< ПРЕД</button>
@@ -2204,7 +2207,7 @@ function saveAch() { syncData(); }
 // TUTORIAL
 let currentTutPage = 0;
 const TUT_PAGES = [
-    { title: 'ПРАВИЛА (1/3): БАНК', content: 'Цель игры — правильно ответить на <b>25 вопросов</b> и забрать главный приз — <b>1 000 000 000 монет (1 Миллиард)</b>!<br><br>Вопросы <b>5, 10, 15 и 20</b> являются <span style="color:#eab308;">несгораемыми суммами</span>. Если вы ответите на них, ваш выигрыш не сгорит при последующей ошибке. Если проиграете до 5-го вопроса — уйдете без выигрыша.' },
+    { title: 'ПРАВИЛА (1/3): БАНК', content: 'Цель игры — правильно ответить на <b>25 вопросов</b> и забрать главный приз — <b>1&nbsp;000&nbsp;000&nbsp;000 монет (1&nbsp;Миллиард)</b>!<br><br>Вопросы <b>5, 10, 15 и 20</b> являются <span style="color:#eab308;">несгораемыми суммами</span>. Если вы ответите на них, ваш выигрыш не сгорит при последующей ошибке. Если проиграете до 5-го вопроса — уйдете без выигрыша.' },
     { title: 'ПРАВИЛА (2/3): ПОДСКАЗКИ', content: 'Используйте подсказки с умом:<br>- <b>50/50:</b> убирает 2 неверных ответа.<br>- <b>ЗВОНОК ДРУГУ:</b> друг дает вероятный ответ.<br>- <b>ПОМОЩЬ ЗАЛА:</b> зрители голосуют за ответ.<br>- <b>ВРЕМЯ:</b> +30 секунд к таймеру.<br><br>Стартовый запас ограничен, но дополнительные подсказки и страховку от ошибок можно купить в <b>Магазине</b>.' },
     { title: 'ПРАВИЛА (3/3): ДУЭЛИ & VIP', content: '• На каждый вопрос дается 60 секунд. Отвечайте быстрее 5 секунд, чтобы запустить <b>комбо-бонус скорости</b>!<br>• Сражайтесь в <b>PvP-Дуэлях</b> 1-на-1, зарабатывая опыт и монеты быстрее!<br>• Станьте <b>VIP</b>, чтобы навсегда отключить рекламу, получать бесплатные оживления и забирать +10 000 монет каждые 5 минут!' }
 ];
@@ -3932,13 +3935,13 @@ function renderDailyQuestion() {
         const wasCorrect = answered === 'correct';
         box.className = 'daily-box daily-answered';
         box.onclick = null;
-        box.innerHTML = `<div class="daily-title">📅 ВОПРОС ДНЯ — ${wasCorrect ? '✓ ВЕРНО' : '✗ НЕВЕРНО'}</div><div class="daily-q">${q.q}</div><div style="font-size:10px; color:#22c55e; margin-top:8px;">ОТВЕТ: ${q.a[q.correct]}</div>`;
+        box.innerHTML = `<div class="daily-title">ВОПРОС ДНЯ — ${wasCorrect ? '✓ ВЕРНО' : '✗ НЕВЕРНО'}</div><div class="daily-q">${q.q}</div><div style="font-size:10px; color:#22c55e; margin-top:8px;">ОТВЕТ: ${q.a[q.correct]}</div>`;
         return;
     }
 
     const dailyTitle = state.isVip
-        ? '📅 ВОПРОС ДНЯ — +10 000 МОНЕТ (VIP)'
-        : '📅 ВОПРОС ДНЯ — +5 000 МОНЕТ';
+        ? 'ВОПРОС ДНЯ — +10 000 МОНЕТ (VIP)'
+        : 'ВОПРОС ДНЯ — +5 000 МОНЕТ';
     box.className = 'daily-box';
     box.innerHTML = `<div class="daily-title">${dailyTitle}</div><div class="daily-q">${q.q}</div><div style="font-size:10px; color:#aaa; margin-top:6px;">НАЖМИТЕ ЧТОБЫ ОТВЕТИТЬ</div>`;
     box.onclick = () => _showDailyAnswers(q, todayKey);
@@ -3947,7 +3950,7 @@ function renderDailyQuestion() {
 function _showDailyAnswers(q, todayKey) {
     const box = document.getElementById('daily-question-box');
     box.onclick = null;
-    let html = `<div class="daily-title">📅 ВОПРОС ДНЯ — ВЫБЕРИТЕ ОТВЕТ</div><div class="daily-q">${q.q}</div><div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">`;
+    let html = `<div class="daily-title">ВОПРОС ДНЯ — ВЫБЕРИТЕ ОТВЕТ</div><div class="daily-q">${q.q}</div><div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">`;
     q.a.forEach((ans, i) => {
         html += `<button onclick="answerDaily(${i})" style="font-size:10px; padding:6px 10px; height:auto; line-height:1.4;">${ans}</button>`;
     });
