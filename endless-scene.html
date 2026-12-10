@@ -8,14 +8,14 @@
 .e-timerbar.low { background:#ef4444; }
 .e-theme { text-align:center; color:var(--text-orange); font-size:9px; margin-top:12px; letter-spacing:1px; }
 .e-question { text-align:center; font-size:12px; line-height:1.9; color:#fff; margin:10px 2px; min-height:58px; display:flex; align-items:center; justify-content:center; }
-.e-answers { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+.e-answers { display:grid; grid-template-columns:1fr 1fr; grid-auto-rows:1fr; gap:10px; flex:1; margin-bottom:14px; }
 .e-answers.one-col { grid-template-columns:1fr; }
-.e-answer { font-family:var(--font-main); cursor:pointer; text-align:left; font-size:9px; line-height:1.6; color:var(--text-white); background:#111827; border:2px solid var(--border-normal); padding:11px 9px; }
+.e-answer { font-family:var(--font-main); cursor:pointer; display:flex; align-items:center; justify-content:center; text-align:center; font-size:10px; line-height:1.6; min-height:44px; color:var(--text-white); background:#111827; border:2px solid var(--border-normal); padding:11px 9px; box-sizing:border-box; }
 .e-answer:hover { border-color:var(--text-orange); }
 .e-answer.correct { background:rgba(34,197,94,.25); border-color:#22c55e; color:#fff; }
 .e-answer.wrong { background:rgba(239,68,68,.25); border-color:#ef4444; color:#fff; }
 .e-answer.dim { opacity:.25; }
-.e-lifelines { display:flex; gap:10px; margin-top:auto; padding-top:10px; }
+.e-lifelines { display:flex; gap:10px; margin-top:auto; padding-top:0; }
 .e-lifelines button { font-family:var(--font-main); flex:1; cursor:pointer; font-size:9px; padding:10px 6px; background:transparent; color:var(--text-orange); border:2px solid var(--border-normal); }
 .e-lifelines button:hover:not(:disabled) { border-color:var(--text-orange); }
 .e-lifelines button:disabled { opacity:.3; cursor:not-allowed; }
