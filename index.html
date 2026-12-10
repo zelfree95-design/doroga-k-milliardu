@@ -310,6 +310,7 @@ function renderQuestsModal() {
         }
         .store-item { width: 550px; max-width: 92%; min-height: 52px; height: auto; padding: 8px 12px; font-size: 12px; flex-direction: column; box-sizing: border-box; }
         .pagination { display: flex; justify-content: space-between; width: 550px; max-width: 92%; margin: 20px auto 0 auto; }
+        #store-scroll-hint { font-size: 9px; color: var(--text-orange); text-align: center; margin: 6px auto 0 auto; letter-spacing: 1px; }
         .pagination button { width: 200px; height: 40px; font-size: 12px; }
         .back-btn { width: 200px; height: 40px; margin: 20px auto 0 auto; font-size: 12px; }
         
@@ -388,9 +389,9 @@ function renderQuestsModal() {
         .mute-btn:hover { color: var(--text-orange); opacity: 1; }
         .no-ads-btn { position: absolute; top: 20px; right: 20px; background: transparent; border: 2px solid var(--text-orange); color: var(--text-orange); display: flex; justify-content: center; align-items: center; cursor: pointer; z-index: 1000; padding: 0; width: 36px; height: 36px; transition: all 0.2s; }
         .no-ads-btn:hover { background: var(--text-orange) !important; color: #000 !important; }
-        #popups-container { position: absolute; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 10px; z-index: 100; pointer-events:none; }
-        .popup { background: #000; border: 4px solid var(--border-normal); color: var(--text-white); font-size: 12px; padding: 15px 20px; width: 320px; text-align: center; animation: slideIn 0.5s cubic-bezier(0.25, 1, 0.5, 1), fadeOut 0.5s ease-in forwards 2.5s; pointer-events:none; line-height: 1.5;}
-        @keyframes slideIn { from { transform: translateX(120%); } to { transform: translateX(0); } }
+        #popups-container { position: absolute; top: 1px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; z-index: 100; pointer-events:none; }
+        .popup { background: rgba(0,0,0,0.94); border: 2px solid var(--border-normal); color: var(--text-white); font-size: 9px; padding: 3px 10px; max-width: 520px; width: max-content; text-align: center; animation: slideIn 0.3s ease-out, fadeOut 0.5s ease-in forwards 2.5s; pointer-events:none; line-height: 1.3; box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        @keyframes slideIn { from { transform: translateY(-6px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
         @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
         
         .shake { animation: shake 0.3s linear infinite; }
@@ -472,6 +473,12 @@ function renderQuestsModal() {
         .lb-score { color: #22c55e; min-width: 60px; text-align: right; }
     
         ::-webkit-scrollbar { display: none; }
+
+        /* Scrollbars inside scenes stay visible: the store and lists need a scroll cue */
+        .scene, .scene * { scrollbar-width: thin; scrollbar-color: var(--text-orange) #111; }
+        .scene::-webkit-scrollbar, .scene *::-webkit-scrollbar { display: block; width: 8px; height: 8px; }
+        .scene::-webkit-scrollbar-track, .scene *::-webkit-scrollbar-track { background: #111; }
+        .scene::-webkit-scrollbar-thumb, .scene *::-webkit-scrollbar-thumb { background: var(--text-orange); border-radius: 0; }
         * { scrollbar-width: none; -ms-overflow-style: none; }
 
         #answers-grid button.correct { background-color: #22c55e !important; color: #000 !important; border-color: #16a34a !important; animation: blink-correct 0.4s ease-in-out 2; }
@@ -1055,6 +1062,7 @@ function renderQuestsModal() {
     <div id="scene-store" class="scene">
         <h2>МАГАЗИН</h2>
         <div class="subtitle">БАНК: <span id="store-bank">0</span><div class="retro-coin"></div></div>
+        <div id="store-scroll-hint">↓ ПРОКРУТИТЕ СПИСОК ↓</div>
         
         <!-- ПРЕМИУМ УСЛУГИ (ОТДЕЛЕННЫЙ БЛОК) -->
         <div style="display:flex; flex-direction:column; gap:10px; width:550px; max-width:92%; margin:15px auto 0 auto; border:2px dashed #eab308; padding:12px; background:rgba(234,179,8,0.03); box-sizing:border-box; border-radius:4px;">
