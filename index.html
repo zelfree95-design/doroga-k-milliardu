@@ -224,16 +224,6 @@ function renderQuestsModal() {
             font-weight: 400;
             font-display: swap;
         }
-        /* У пиксельного шрифта точки над Ё и кратка над Й занимают один пиксель
-           и пропадают, когда игра уменьшается под маленький экран. Эти две буквы
-           берём из системного моноширинного шрифта: они остаются читаемыми
-           в любом размере. Если таких шрифтов нет, работает обычный пиксельный. */
-        @font-face {
-            font-family: 'PS Accents';
-            src: local('Consolas'), local('Menlo'), local('DejaVu Sans Mono'), local('Liberation Mono'), local('Roboto Mono'), local('Droid Sans Mono'), local('Courier New');
-            unicode-range: U+0401, U+0419, U+0451, U+0439;
-            font-display: swap;
-        }
         :root {
             --bg-dark: #1a1a1a;
             --bg-color: #0b0f19;
@@ -241,7 +231,7 @@ function renderQuestsModal() {
             --text-white: #cbd5e1;
             --border-normal: #475569;
             --border-hover: #fbbf24;
-            --font-main: 'PS Accents', 'Press Start 2P', monospace;
+            --font-main: 'Press Start 2P', monospace;
         }
         body {
             margin: 0; padding: 0; 
