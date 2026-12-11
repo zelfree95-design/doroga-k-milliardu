@@ -224,6 +224,16 @@ function renderQuestsModal() {
             font-weight: 400;
             font-display: swap;
         }
+        /* У пиксельного шрифта точки над Ё и кратка над Й занимают один пиксель
+           и пропадают, когда игра уменьшается под маленький экран. Эти две буквы
+           берём из системного моноширинного шрифта: они остаются читаемыми
+           в любом размере. Если таких шрифтов нет, работает обычный пиксельный. */
+        @font-face {
+            font-family: 'PS Accents';
+            src: local('Consolas'), local('Menlo'), local('DejaVu Sans Mono'), local('Liberation Mono'), local('Roboto Mono'), local('Droid Sans Mono'), local('Courier New');
+            unicode-range: U+0401, U+0419, U+0451, U+0439;
+            font-display: swap;
+        }
         :root {
             --bg-dark: #1a1a1a;
             --bg-color: #0b0f19;
@@ -231,7 +241,7 @@ function renderQuestsModal() {
             --text-white: #cbd5e1;
             --border-normal: #475569;
             --border-hover: #fbbf24;
-            --font-main: 'Press Start 2P', monospace;
+            --font-main: 'PS Accents', 'Press Start 2P', monospace;
         }
         body {
             margin: 0; padding: 0; 
@@ -563,7 +573,7 @@ function renderQuestsModal() {
         .ans-wrong { animation: answerWrong 0.5s ease forwards; background: #cc2200 !important; }
         .float-label {
             position: absolute; pointer-events: none; z-index: 1000;
-            font-family: 'Press Start 2P', monospace; font-size: 14px;
+            font-family: var(--font-main); font-size: 14px;
             color: var(--text-orange); animation: floatUp 1s ease forwards;
         }
         .damage-flash { animation: damageFlash 0.5s ease; }
@@ -610,7 +620,7 @@ function renderQuestsModal() {
         .streak-day {
             width: 36px; height: 36px; border: 2px solid #444;
             display: flex; align-items: center; justify-content: center;
-            font-size: 8px; font-family: 'Press Start 2P';
+            font-size: 8px; font-family: var(--font-main);
         }
         .streak-day.active { border-color: var(--text-orange); background: rgba(210,139,61,0.2); }
         .streak-day.claimed { border-color: #00cc66; background: rgba(0,204,102,0.2); }
@@ -713,7 +723,7 @@ function renderQuestsModal() {
         .pvp-result-coins {
             animation: coinsCountUp 0.6s ease 0.25s both;
             font-size: 11px; color: #ffd700;
-            font-family: 'Press Start 2P', monospace;
+            font-family: var(--font-main);
         }
         .pvp-result-reason {
             font-size: 9px; color: #cbd5e1; text-align: center;
@@ -721,7 +731,7 @@ function renderQuestsModal() {
         }
         .pvp-result-xp {
             font-size: 11px; color: var(--text-orange);
-            font-family: 'Press Start 2P', monospace;
+            font-family: var(--font-main);
         }
 
         </style>
@@ -913,7 +923,7 @@ function renderQuestsModal() {
             background: #000;
             border: 1px solid #555;
             padding: 1.5px 3.5px;
-            font-family: 'Press Start 2P', monospace;
+            font-family: var(--font-main);
             white-space: nowrap;
             border-radius: 2px;
             box-shadow: 0 2px 4px rgba(0,0,0,0.5);
@@ -938,7 +948,7 @@ function renderQuestsModal() {
             font-size: 7px;
             padding: 1.5px 3.5px;
             border-radius: 2px;
-            font-family: 'Press Start 2P', monospace;
+            font-family: var(--font-main);
             color: #fff;
             box-shadow: 0 1px 2px rgba(0,0,0,0.5);
             z-index: 10;
@@ -1254,7 +1264,7 @@ function renderQuestsModal() {
                     justify-content: center;
                 ">
                     <span id="pvp-tablo-text" style="
-                        font-family: 'Press Start 2P', monospace;
+                        font-family: var(--font-main);
                         font-size: 13px;
                         color: #ffd700;
                         text-shadow: 0 0 8px rgba(255,215,0,0.8);
@@ -1608,7 +1618,8 @@ const Music = (() => {
     }
     function setScene(scene) {
         ensure();
-        if (scene === 'scene-gameplay') {
+        // «Бесконечная дорога» — тоже игра, а не меню.
+        if (scene === 'scene-gameplay' || scene === 'scene-endless') {
             if (current !== 'game') { pauseAll(); current = 'game'; }
             tryPlay(gameAudio);
         } else {
@@ -1638,7 +1649,7 @@ const Music = (() => {
     }
 
     return {
-        start() { setScene(state.currentScene === 'scene-gameplay' ? 'scene-gameplay' : 'menu'); },
+        start() { setScene((state.currentScene === 'scene-gameplay' || state.currentScene === 'scene-endless') ? 'scene-gameplay' : 'menu'); },
         stop() { pauseAll(); },
         setScene,
         setVolume(v) { ensure(); menuAudio.volume = v; gameAudio.volume = v; }
@@ -3716,6 +3727,22 @@ function loadLeaderboard(boardName) {
 
     const showLocal = () => {
         renderLeaderboardRows(list, [{ name: myName, value: myValue, isMe: true, rank: 1 }], boardName, 'ОБЩИЙ РЕЙТИНГ НЕДОСТУПЕН');
+        // На телефоне сеть иногда «висит» без ответа. Даём кнопку, чтобы не гадать.
+        const retry = document.createElement('button');
+        retry.className = 'btn';
+        retry.style.cssText = 'margin:10px auto 0 auto; display:block; font-family:var(--font-main); font-size:10px; padding:8px 14px;';
+        retry.textContent = 'ПОВТОРИТЬ';
+        retry.addEventListener('click', () => loadLeaderboard(currentBoard));
+        list.appendChild(retry);
+    };
+
+    // Сеть может не ответить: 8 секунд и переходим к локальным данным.
+    const fetchWithTimeout = (url, options) => {
+        const controller = typeof AbortController === 'function' ? new AbortController() : null;
+        const opts = Object.assign({}, options || {});
+        if (controller) opts.signal = controller.signal;
+        const timer = setTimeout(() => { if (controller) controller.abort(); }, 8000);
+        return fetch(url, opts).finally(() => clearTimeout(timer));
     };
 
     if (!LEADERBOARD_API_URL) {
@@ -3727,7 +3754,7 @@ function loadLeaderboard(boardName) {
 
     const key = leaderboardPlayerKey();
     const sendMine = Number.isFinite(myValue) && myValue >= 0
-        ? fetch(LEADERBOARD_API_URL + '/api/score', {
+        ? fetchWithTimeout(LEADERBOARD_API_URL + '/api/score', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ board: boardName, key: key, name: myName, value: myValue })
@@ -3735,7 +3762,7 @@ function loadLeaderboard(boardName) {
         : Promise.resolve();
 
     sendMine
-        .then(() => fetch(
+        .then(() => fetchWithTimeout(
             LEADERBOARD_API_URL + '/api/leaderboard?board=' + encodeURIComponent(boardName) +
             '&key=' + encodeURIComponent(key) + '&limit=20'
         ))
