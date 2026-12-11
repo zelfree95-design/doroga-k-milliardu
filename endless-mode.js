@@ -231,7 +231,12 @@
         if ($('e-result-best')) $('e-result-best').textContent = E.best;
         if ($('e-result-coins')) $('e-result-coins').textContent = fmt(E.coins);
         var revive = $('e-revive');
-        if (revive) revive.hidden = E.usedRevive || E.streak <= 0;
+        if (revive) {
+            var showRevive = !(E.usedRevive || E.streak <= 0);
+            revive.hidden = !showRevive;
+            revive.style.display = showRevive ? '' : 'none';
+            revive.disabled = false;
+        }
         panel.hidden = false;
     }
 
@@ -290,9 +295,11 @@
 
     function revive() {
         if (E.usedRevive || E.streak <= 0) return;
-        E.usedRevive = true;
-        var reviveBtn = $('e-revive'); if (reviveBtn) reviveBtn.hidden = true;
+        var reviveBtn = $('e-revive');
+        if (reviveBtn) reviveBtn.disabled = true;
         var grant = function () {
+            E.usedRevive = true;
+            if (reviveBtn) { reviveBtn.hidden = true; reviveBtn.style.display = 'none'; }
             E.shield = Math.max(E.shield, 1);
             E.running = true;
             E.locked = false;
@@ -302,7 +309,11 @@
             askNext();
         };
         if (typeof showRewarded === 'function') {
-            showRewarded(grant);
+            showRewarded(grant, function () {
+                // реклама закрыта без награды или недоступна — даём попробовать ещё раз
+                if (!E.usedRevive && reviveBtn) { reviveBtn.disabled = false; }
+                if (E.usedRevive && typeof Music !== 'undefined' && Music.setScene) { try { Music.setScene('scene-gameplay'); } catch (e) {} }
+            });
         } else {
             grant();
         }
