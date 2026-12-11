@@ -3725,8 +3725,14 @@ function loadLeaderboard(boardName) {
     const myValue = leaderboardValue(boardName);
     const myName = leaderboardMyName();
 
-    const showLocal = () => {
+    const showLocal = (reason) => {
         renderLeaderboardRows(list, [{ name: myName, value: myValue, isMe: true, rank: 1 }], boardName, 'ОБЩИЙ РЕЙТИНГ НЕДОСТУПЕН');
+        if (reason) {
+            const why = document.createElement('div');
+            why.style.cssText = 'font-size:8px; color:#64748b; padding:2px 4px; text-align:center; line-height:1.6;';
+            why.textContent = reason;
+            list.appendChild(why);
+        }
         // На телефоне сеть иногда «висит» без ответа. Даём кнопку, чтобы не гадать.
         const retry = document.createElement('button');
         retry.className = 'btn';
@@ -3736,13 +3742,21 @@ function loadLeaderboard(boardName) {
         list.appendChild(retry);
     };
 
-    // Сеть может не ответить: 8 секунд и переходим к локальным данным.
+    // Сеть может не ответить: 10 секунд и переходим к локальным данным.
     const fetchWithTimeout = (url, options) => {
         const controller = typeof AbortController === 'function' ? new AbortController() : null;
         const opts = Object.assign({}, options || {});
         if (controller) opts.signal = controller.signal;
-        const timer = setTimeout(() => { if (controller) controller.abort(); }, 8000);
-        return fetch(url, opts).finally(() => clearTimeout(timer));
+        let timedOut = false;
+        const timer = setTimeout(() => { timedOut = true; if (controller) controller.abort(); }, 10000);
+        return fetch(url, opts)
+            .catch(err => {
+                // Показываем причину прямо в списке: без неё не понять, что мешает.
+                const msg = timedOut ? 'ТАЙМАУТ 10 С' : 'СЕТЬ: ' + ((err && err.message) || 'ошибка');
+                err.lbReason = msg;
+                throw err;
+            })
+            .finally(() => clearTimeout(timer));
     };
 
     if (!LEADERBOARD_API_URL) {
@@ -3786,7 +3800,10 @@ function loadLeaderboard(boardName) {
             }
             renderLeaderboardRows(list, rows, boardName, '');
         })
-        .catch(showLocal);
+        .catch(err => {
+            console.warn('Leaderboard failed', err);
+            showLocal((err && err.lbReason) || ('ОШИБКА: ' + ((err && err.message) || 'неизвестно')));
+        });
 }
 
 // ============================================================
