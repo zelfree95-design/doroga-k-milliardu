@@ -310,7 +310,6 @@ function renderQuestsModal() {
         }
         .store-item { width: 550px; max-width: 92%; min-height: 52px; height: auto; padding: 8px 12px; font-size: 12px; flex-direction: column; box-sizing: border-box; }
         .pagination { display: flex; justify-content: space-between; width: 550px; max-width: 92%; margin: 20px auto 0 auto; }
-        #store-scroll-hint { font-size: 9px; color: var(--text-orange); text-align: center; margin: 6px auto 0 auto; letter-spacing: 1px; }
         .pagination button { width: 200px; height: 40px; font-size: 12px; }
         .back-btn { width: 200px; height: 40px; margin: 20px auto 0 auto; font-size: 12px; }
         
@@ -353,11 +352,6 @@ function renderQuestsModal() {
         
         .q-header { color: var(--text-orange); font-size: 14px; margin-bottom: 10px; }
         .q-text { background: #000; border: 4px solid var(--border-normal); padding: 20px; font-size: 16px; font-family: var(--font-main); min-height: 120px; display: flex; align-items: flex-start; position: relative; line-height: 1.5; }
-        .question-header { font-size: 11px; color: var(--text-orange); text-align: center; line-height: 1.6; margin-bottom: 10px; }
-        .question-box { width: 100%; box-sizing: border-box; background: #000; border: 4px solid var(--border-normal); padding: 12px 14px; }
-        .question-text { font-size: 14px; line-height: 1.6; max-height: 84px; overflow-y: auto; word-break: break-word; overflow-wrap: anywhere; }
-        #profile-main-name { line-height: 1.6; }
-        #profile-level { line-height: 1.6; margin-top: 2px; }
         
         .answers-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 15px; margin-top: 20px; flex: 1; }
         .answers-grid button { height: 100%; min-height: 60px; font-size: 14px; line-height: 1.5; text-transform: none; box-sizing: border-box; word-break: break-word; overflow-wrap: break-word; }
@@ -389,22 +383,9 @@ function renderQuestsModal() {
         .mute-btn:hover { color: var(--text-orange); opacity: 1; }
         .no-ads-btn { position: absolute; top: 20px; right: 20px; background: transparent; border: 2px solid var(--text-orange); color: var(--text-orange); display: flex; justify-content: center; align-items: center; cursor: pointer; z-index: 1000; padding: 0; width: 36px; height: 36px; transition: all 0.2s; }
         .no-ads-btn:hover { background: var(--text-orange) !important; color: #000 !important; }
-        .vip-card { margin:0; width:100%; box-sizing:border-box; padding:0 0 12px 0; display:flex; flex-direction:column; align-items:center; background:linear-gradient(180deg,#1c1505 0%,#000 75%); border:2px solid #eab308; color:#fff; text-align:center; transition: box-shadow .2s, border-color .2s; }
-        .vip-card:hover:not(:disabled) { border-color:#facc15; box-shadow:0 0 14px rgba(234,179,8,0.35); }
-        .vip-card:disabled { opacity:.8; cursor:default; }
-        .vip-head { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; padding:9px 10px; background:rgba(234,179,8,0.14); border-bottom:1px solid rgba(234,179,8,0.4); box-sizing:border-box; }
-        .vip-crown { font-size:15px; }
-        .vip-title { font-size:11px; font-weight:bold; color:#facc15; letter-spacing:1px; }
-        .vip-price { font-size:26px; font-weight:bold; color:#fff; margin-top:10px; line-height:1; text-transform:none; }
-        .vip-price:empty { display:none; }
-        .vip-note { font-size:9px; color:#999; margin-top:5px; text-transform:none; }
-        .vip-perks { display:flex; flex-direction:column; gap:3px; width:100%; padding:9px 14px 0 14px; box-sizing:border-box; }
-        .vip-perks span { font-size:9px; color:#bbb; text-transform:none; line-height:1.5; }
-        .vip-cta { margin-top:10px; width:calc(100% - 28px); padding:8px 0; background:#eab308; color:#000; font-size:12px; font-weight:bold; letter-spacing:1px; }
-        .vip-card:disabled .vip-cta { background:#555; color:#ddd; }
-        #popups-container { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; z-index: 100; pointer-events:none; }
-        .popup { background: rgba(0,0,0,0.94); border: 2px solid var(--border-normal); color: var(--text-white); font-size: 9px; padding: 3px 10px; max-width: 520px; width: max-content; text-align: center; animation: slideIn 0.3s ease-out, fadeOut 0.5s ease-in forwards 2.5s; pointer-events:none; line-height: 1.3; box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        @keyframes slideIn { from { transform: translateY(-6px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        #popups-container { position: absolute; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 10px; z-index: 100; pointer-events:none; }
+        .popup { background: #000; border: 4px solid var(--border-normal); color: var(--text-white); font-size: 12px; padding: 15px 20px; width: 320px; text-align: center; animation: slideIn 0.5s cubic-bezier(0.25, 1, 0.5, 1), fadeOut 0.5s ease-in forwards 2.5s; pointer-events:none; line-height: 1.5;}
+        @keyframes slideIn { from { transform: translateX(120%); } to { transform: translateX(0); } }
         @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
         
         .shake { animation: shake 0.3s linear infinite; }
@@ -486,12 +467,6 @@ function renderQuestsModal() {
         .lb-score { color: #22c55e; min-width: 60px; text-align: right; }
     
         ::-webkit-scrollbar { display: none; }
-
-        /* Scrollbars inside scenes stay visible: the store and lists need a scroll cue */
-        .scene, .scene * { scrollbar-width: thin; scrollbar-color: var(--text-orange) #111; }
-        .scene::-webkit-scrollbar, .scene *::-webkit-scrollbar { display: block; width: 8px; height: 8px; }
-        .scene::-webkit-scrollbar-track, .scene *::-webkit-scrollbar-track { background: #111; }
-        .scene::-webkit-scrollbar-thumb, .scene *::-webkit-scrollbar-thumb { background: var(--text-orange); border-radius: 0; }
         * { scrollbar-width: none; -ms-overflow-style: none; }
 
         #answers-grid button.correct { background-color: #22c55e !important; color: #000 !important; border-color: #16a34a !important; animation: blink-correct 0.4s ease-in-out 2; }
@@ -563,7 +538,7 @@ function renderQuestsModal() {
         .ans-wrong { animation: answerWrong 0.5s ease forwards; background: #cc2200 !important; }
         .float-label {
             position: absolute; pointer-events: none; z-index: 1000;
-            font-family: var(--font-main); font-size: 14px;
+            font-family: 'Press Start 2P', monospace; font-size: 14px;
             color: var(--text-orange); animation: floatUp 1s ease forwards;
         }
         .damage-flash { animation: damageFlash 0.5s ease; }
@@ -587,10 +562,7 @@ function renderQuestsModal() {
             box-sizing: border-box;
         }
         #scene-quests.active { display: flex; }
-        #scene-tutorial h2 { font-size: 15px; line-height: 1.4; }
-        #tut-content { word-spacing: 0.5px; }
         .quest-card {
-            font-family: var(--font-main);
             width: 100%; max-width: 500px; margin: 8px 0;
             border: 3px solid var(--border-normal); padding: 12px;
             background: #1a1a1a; box-sizing: border-box;
@@ -610,7 +582,7 @@ function renderQuestsModal() {
         .streak-day {
             width: 36px; height: 36px; border: 2px solid #444;
             display: flex; align-items: center; justify-content: center;
-            font-size: 8px; font-family: var(--font-main);
+            font-size: 8px; font-family: 'Press Start 2P';
         }
         .streak-day.active { border-color: var(--text-orange); background: rgba(210,139,61,0.2); }
         .streak-day.claimed { border-color: #00cc66; background: rgba(0,204,102,0.2); }
@@ -713,7 +685,7 @@ function renderQuestsModal() {
         .pvp-result-coins {
             animation: coinsCountUp 0.6s ease 0.25s both;
             font-size: 11px; color: #ffd700;
-            font-family: var(--font-main);
+            font-family: 'Press Start 2P', monospace;
         }
         .pvp-result-reason {
             font-size: 9px; color: #cbd5e1; text-align: center;
@@ -721,7 +693,7 @@ function renderQuestsModal() {
         }
         .pvp-result-xp {
             font-size: 11px; color: var(--text-orange);
-            font-family: var(--font-main);
+            font-family: 'Press Start 2P', monospace;
         }
 
         </style>
@@ -913,7 +885,7 @@ function renderQuestsModal() {
             background: #000;
             border: 1px solid #555;
             padding: 1.5px 3.5px;
-            font-family: var(--font-main);
+            font-family: 'Press Start 2P', monospace;
             white-space: nowrap;
             border-radius: 2px;
             box-shadow: 0 2px 4px rgba(0,0,0,0.5);
@@ -938,7 +910,7 @@ function renderQuestsModal() {
             font-size: 7px;
             padding: 1.5px 3.5px;
             border-radius: 2px;
-            font-family: var(--font-main);
+            font-family: 'Press Start 2P', monospace;
             color: #fff;
             box-shadow: 0 1px 2px rgba(0,0,0,0.5);
             z-index: 10;
@@ -976,7 +948,7 @@ function renderQuestsModal() {
 
     
     <div id="scene-quests" class="scene">
-        <h2 style="font-size:14px; color: var(--text-orange); margin-top:10px; margin-bottom:14px;">ЕЖЕДНЕВНЫЕ ЗАДАНИЯ</h2>
+        <h2 style="font-size:14px; color: var(--text-orange); margin-top:10px; margin-bottom:14px;">📅 ЕЖЕДНЕВНЫЕ ЗАДАНИЯ</h2>
         <div style="width:100%; max-width:500px;">
             <div style="font-size:10px; color: var(--text-white); margin-bottom:8px;">СЕРИЯ ВХОДОВ</div>
             <div id="retention-streak-days" class="streak-box"></div>
@@ -993,7 +965,7 @@ function renderQuestsModal() {
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
     </button>
     <button class="no-ads-btn" onclick="openStore()" id="no-ads-btn-main" title="Отключить рекламу" style="position:absolute; top:20px; right:20px; z-index:9999;">
-        <img src="no-ads.png" style="width: 28px; height: 28px; image-rendering: pixelated; pointer-events: none;" alt="Отключить рекламу" onerror="this.style.display='none'; this.parentNode.innerHTML='❌'">
+        <img src="no-ads.png" style="width: 28px; height: 28px; image-rendering: pixelated; pointer-events: none;" alt="No Ads" onerror="this.style.display='none'; this.parentNode.innerHTML='❌'">
     </button>
         <div id="player-profile" style="position: absolute; top: 20px; left: 20px; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 10px; z-index: 50;" onclick="openProfile()">
             <div id="profile-avatar" style="width: 40px; height: 40px; border: 2px solid var(--border-normal); background: #333; display: flex; justify-content: center; align-items: center;">👤</div>
@@ -1078,7 +1050,6 @@ function renderQuestsModal() {
     <div id="scene-store" class="scene">
         <h2>МАГАЗИН</h2>
         <div class="subtitle">БАНК: <span id="store-bank">0</span><div class="retro-coin"></div></div>
-        <div id="store-scroll-hint">↓ ПРОКРУТИТЕ СПИСОК ↓</div>
         
         <!-- ПРЕМИУМ УСЛУГИ (ОТДЕЛЕННЫЙ БЛОК) -->
         <div style="display:flex; flex-direction:column; gap:10px; width:550px; max-width:92%; margin:15px auto 0 auto; border:2px dashed #eab308; padding:12px; background:rgba(234,179,8,0.03); box-sizing:border-box; border-radius:4px;">
@@ -1089,25 +1060,21 @@ function renderQuestsModal() {
                 <span style="font-size:9px; color:#aaa;">СМОТРЕТЬ РЕКЛАМУ</span>
             </button>
             
-            <button id="vip-status-btn" onclick="buyVip()" class="vip-card">
-                <div class="vip-head">
-                    <span class="vip-crown">👑</span>
-                    <span class="vip-title">БЕЗ РЕКЛАМЫ НАВСЕГДА</span>
-                </div>
-                <div class="vip-price" id="vip-price">199 ₽</div>
-                <div class="vip-note" id="vip-note">одна покупка, навсегда</div>
-                <div class="vip-perks">
-                    <span>⚡ второй шанс без рекламы</span>
-                    <span>💰 +10 000 монет каждые 5 минут</span>
-                    <span>×2 комбо и вопрос дня</span>
-                </div>
-                <div class="vip-cta" id="vip-cta">КУПИТЬ ЗА 199 ₽</div>
+            <button id="vip-status-btn" onclick="buyVip()" style="margin:0; color:#fff; width:100%; height:110px; font-size:11px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; border:2px solid #eab308; background:#000; padding:10px; line-height:1.4; box-sizing:border-box;">
+                <span style="display:flex; align-items:center; gap:8px; font-weight: bold; font-size:13px; color:#eab308;">👑 VIP СТАТУС (ОТКЛЮЧЕНИЕ РЕКЛАМЫ)</span>
+                <span style="font-size:9px; color:#aaa; text-transform:none; text-align:center;">
+                    • Навсегда отключает всю обязательную рекламу!<br>
+                    • Вторая жизнь дается МГНОВЕННО и БЕСПЛАТНО!<br>
+                    • Получение +10 000 монет каждые 5 минут БЕЗ РЕКЛАМЫ!<br>
+                    • Удваивает скорость начисления комбо-бонусов!<br>
+                    • Удваивает награду за Вопрос Дня (+10 000 монет)!
+                </span>
             </button>
         </div>
 
         <div style="width:550px; max-width:92%; height:1px; background:#444; margin:15px auto;"></div>
 
-        <div style="font-size:10px; color:#888; text-align:center; font-weight:bold; letter-spacing:1px; margin-bottom:5px;">ОБЫЧНЫЕ ТОВАРЫ</div>
+        <div style="font-size:10px; color:#888; text-align:center; font-weight:bold; letter-spacing:1px; margin-bottom:5px;">🛒 ОБЫЧНЫЕ ТОВАРЫ</div>
         <div class="grid-container" id="store-container" style="margin-top: 0;"></div>
         <div class="pagination">
             <button id="store-prev" onclick="storePage--; renderStore();">< ПРЕД</button>
@@ -1142,11 +1109,10 @@ function renderQuestsModal() {
 
     <div id="scene-leaderboard" class="scene" style="flex-direction:column; padding:0 20px;">
         <h2>РЕЙТИНГ</h2>
-        <div style="display:flex; justify-content:center; gap:5px; margin-bottom:10px; width:100%; max-width:470px;">
-            <button id="lb-tab-xp" class="btn" onclick="loadLeaderboard('xp_board')" style="font-size:9px; padding:5px 3px; flex:1; background:var(--text-orange); color:#000;">ОПЫТ</button>
-            <button id="lb-tab-bank" class="btn" onclick="loadLeaderboard('bank_board')" style="font-size:9px; padding:5px 3px; flex:1;">БАНК</button>
-            <button id="lb-tab-pvp" class="btn" onclick="loadLeaderboard('pvp_board')" style="font-size:9px; padding:5px 3px; flex:1;">PVP</button>
-            <button id="lb-tab-endless" class="btn" onclick="loadLeaderboard('endless_board')" style="font-size:9px; padding:5px 3px; flex:1;">СЕРИЯ</button>
+        <div style="display:flex; justify-content:center; gap:5px; margin-bottom:10px; width:100%; max-width:400px;">
+            <button id="lb-tab-xp" class="btn" onclick="loadLeaderboard('xp_board')" style="font-size:10px; padding:5px; flex:1; background:var(--text-orange); color:#000;">ОПЫТ</button>
+            <button id="lb-tab-bank" class="btn" onclick="loadLeaderboard('bank_board')" style="font-size:10px; padding:5px; flex:1;">БАНК</button>
+            <button id="lb-tab-pvp" class="btn" onclick="loadLeaderboard('pvp_board')" style="font-size:10px; padding:5px; flex:1;">PVP ПОБЕДЫ</button>
         </div>
         <div class="lb-list" id="lb-list" style="margin-top:0;"><div style="text-align:center; color:#555; margin-top:40px; font-size:12px;">ЗАГРУЗКА...</div></div>
         <button class="back-btn" onclick="startTransition('scene-start')" style="margin-top: auto; margin-bottom: 30px;">НАЗАД</button>
@@ -1254,7 +1220,7 @@ function renderQuestsModal() {
                     justify-content: center;
                 ">
                     <span id="pvp-tablo-text" style="
-                        font-family: var(--font-main);
+                        font-family: 'Press Start 2P', monospace;
                         font-size: 13px;
                         color: #ffd700;
                         text-shadow: 0 0 8px rgba(255,215,0,0.8);
@@ -1575,74 +1541,105 @@ const AudioManager = {
 
 // 16-bit Soundtrack
 const Music = (() => {
-    // Два тихих зацикленных трека: меню и игра.
-    const TRACK_MENU = 'audio/menu.mp3';
-    const TRACK_GAME = 'audio/game.mp3';
-    const VOLUME_MENU = 0.06;   // очень тихо — специально
-    const VOLUME_GAME = 0.08;
-    let menuAudio = null;
-    let gameAudio = null;
-    let current = 'menu';
+    const BPM = 140;
+    const BEAT = 60 / BPM;
+    // Melody notes (frequencies)
+    const E4=329.63, G4=392, A4=440, B4=493.88, C5=523.25, D5=587.33, E5=659.25, G5=783.99, REST=0;
+    const melody = [
+        E5,REST,E5,REST, C5,REST,E5,REST,
+        G5,REST,REST,REST, G4,REST,REST,REST,
+        C5,REST,REST,G4, REST,REST,E4,REST,
+        A4,REST,B4,REST, D5,REST,A4,REST,
+    ];
+    const bass = [
+        C5,REST,C5,REST, G4,REST,G4,REST,
+        A4,REST,A4,REST, F4=349.23,REST,F4,REST,
+    ];
+    let melodyTimeout = null;
+    let bassTimeout = null;
+    let drumInterval = null;
+    let isPlaying = false;
 
-    function make(src) {
-        const a = new Audio(src);
-        a.loop = true;
-        a.preload = 'auto';
-        return a;
+    function playNote(freq, vol, dur) {
+        if (!freq || freq === REST) return;
+        if (isMuted || isDocumentHidden() || state.isPaused || state.isAdPlaying) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'square';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
     }
-    function ensure() {
-        if (!menuAudio) { menuAudio = make(TRACK_MENU); menuAudio.volume = VOLUME_MENU; }
-        if (!gameAudio) { gameAudio = make(TRACK_GAME); gameAudio.volume = VOLUME_GAME; }
-    }
-    function canPlay() {
-        return !isMuted && !isDocumentHidden() && !state.isPaused && !state.isAdPlaying;
-    }
-    function tryPlay(el) {
-        if (!el || !canPlay()) return;
-        const p = el.play();
-        if (p && p.catch) p.catch(() => {});
-    }
-    function pauseAll() {
-        if (menuAudio) menuAudio.pause();
-        if (gameAudio) gameAudio.pause();
-    }
-    function setScene(scene) {
-        ensure();
-        // «Бесконечная дорога» — тоже игра, а не меню.
-        if (scene === 'scene-gameplay' || scene === 'scene-endless') {
-            if (current !== 'game') { pauseAll(); current = 'game'; }
-            tryPlay(gameAudio);
+
+    function playDrum(isKick) {
+        if (isMuted || isDocumentHidden() || state.isPaused || state.isAdPlaying) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        if (isKick) {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.15);
+            gain.gain.setValueAtTime(0.007, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
         } else {
-            if (current !== 'menu') { pauseAll(); current = 'menu'; }
-            tryPlay(menuAudio);
+            osc.type = 'square';
+            osc.frequency.value = 800;
+            gain.gain.setValueAtTime(0.008, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
         }
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.2);
     }
-    function unlock() {
-        ensure();
-        tryPlay(current === 'game' ? gameAudio : menuAudio);
+
+    let melodyIdx = 0;
+    let bassIdx = 0;
+    let drumBeat = 0;
+
+    function loopMelody() {
+        if (!isPlaying) return;
+        playNote(melody[melodyIdx], 0.007, BEAT * 0.8);
+        melodyIdx = (melodyIdx + 1) % melody.length;
+        melodyTimeout = setTimeout(loopMelody, BEAT * 1000);
     }
-    // Оба трека скачиваются сразу при запуске, чтобы первый клик включал музыку без паузы.
-    ensure();
 
-    document.addEventListener('pointerdown', unlock, { once: true, passive: true });
-    document.addEventListener('keydown', unlock, { once: true });
+    function loopBass() {
+        if (!isPlaying) return;
+        playNote(bass[bassIdx] / 2, 0.01, BEAT * 1.8);
+        bassIdx = (bassIdx + 1) % bass.length;
+        bassTimeout = setTimeout(loopBass, BEAT * 2 * 1000);
+    }
 
-    // Доступ к состоянию музыки только в dev-режиме.
-    if (/(?:\?|&)dev(?:=1|=true|=yes)?(?:&|$)/.test(location.search)) {
-        window.__musicState = function () {
-            return {
-                current: current,
-                menu: menuAudio ? { paused: menuAudio.paused, volume: menuAudio.volume } : null,
-                game: gameAudio ? { paused: gameAudio.paused, volume: gameAudio.volume } : null
-            };
-        };
+    function loopDrum() {
+        if (!isPlaying) return;
+        if (drumBeat % 4 === 0 || drumBeat % 4 === 2) playDrum(true);
+        else playDrum(false);
+        drumBeat++;
     }
 
     return {
-        start() { setScene((state.currentScene === 'scene-gameplay' || state.currentScene === 'scene-endless') ? 'scene-gameplay' : 'menu'); },
-        stop() { pauseAll(); },
-        setScene,
-        setVolume(v) { ensure(); menuAudio.volume = v; gameAudio.volume = v; }
+        start() {
+            if (isPlaying) return;
+            isPlaying = true;
+            melodyIdx = 0; bassIdx = 0; drumBeat = 0;
+            if (audioCtx.state === 'suspended' && !isMuted && !isDocumentHidden() && !state.isPaused && !state.isAdPlaying) audioCtx.resume();
+            loopMelody();
+            loopBass();
+            drumInterval = setInterval(loopDrum, BEAT * 1000);
+        },
+        stop() {
+            isPlaying = false;
+            clearTimeout(melodyTimeout);
+            clearTimeout(bassTimeout);
+            clearInterval(drumInterval);
+        }
     };
 })();
 
@@ -1698,7 +1695,7 @@ function toggleMute() {
         btn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>';
         if(!state.isPaused && !state.isAdPlaying && !isDocumentHidden()) {
             if (audioCtx && audioCtx.state !== 'closed') audioCtx.resume().catch(() => {});
-            if (typeof Music !== 'undefined') { try { Music.setScene(state.currentScene); } catch (e) {} }
+            if (state.currentScene === 'scene-gameplay') Music.start();
         }
     }
 }
@@ -1754,6 +1751,9 @@ window.pkbSdk = null;
 let pkbInitPromise = null;
 let sdkGameStartedCalled = false;
 let sdkListenersRegistered = false;
+let preloaderAttempted = false;
+let isReturningPlayer = false;
+let visitCounted = false;
 
 function isMockSdkMode() {
     if (typeof window === 'undefined') return false;
@@ -1775,6 +1775,41 @@ function notifyGameStarted() {
             console.warn('Pikabu SDK gameStarted error:', e);
         }
     }
+}
+
+function showPreloaderAd() {
+    if (state.isVip || !isReturningPlayer || sdkGameStartedCalled || preloaderAttempted || state.isAdPlaying) {
+        return Promise.resolve(false);
+    }
+    const preloader = pkbSdk && pkbSdk.ads && pkbSdk.ads.preloader;
+    if (!preloader || preloader.isSupported === false || typeof preloader.show !== 'function') {
+        return Promise.resolve(false);
+    }
+    preloaderAttempted = true;
+    const wasPausedBeforeAd = state.isPaused;
+    state.isAdPlaying = true;
+    pauseGame();
+
+    const finish = (shown) => {
+        state.isAdPlaying = false;
+        if (wasPausedBeforeAd || isDocumentHidden()) pauseGame(); else resumeGame();
+        return shown;
+    };
+
+    const canShowP = typeof preloader.canShow === 'function'
+        ? Promise.race([
+            Promise.resolve(preloader.canShow()).catch(() => false),
+            new Promise(r => setTimeout(() => r(false), 4000))
+        ])
+        : Promise.resolve(true);
+
+    return canShowP.then(canShow => {
+        if (!canShow) return finish(false);
+        return Promise.race([
+            Promise.resolve(preloader.show()).then(res => res ? (res.rendered !== false && res.shown !== false) : true).catch(() => false),
+            new Promise(r => setTimeout(() => r(false), 15000))
+        ]).then(shown => finish(shown));
+    }).catch(() => finish(false));
 }
 
 function getDefaultInventory() {
@@ -1934,59 +1969,6 @@ function readCloudStorage(sdk) {
     return Promise.resolve(null);
 }
 
-let vipProduct = null;
-const VIP_PRICE_FALLBACK = '199 ₽';
-
-function formatProductPrice(product) {
-    if (!product) return '';
-    if (typeof product.formattedPrice === 'string' && product.formattedPrice.trim()) return product.formattedPrice.trim();
-    const code = product.currencyCode || product.currency || '';
-    if (typeof product.price === 'number' && !isNaN(product.price)) {
-        const value = code === 'RUB' ? product.price / 100 : product.price;
-        const text = Math.round(value).toString();
-        return code === 'RUB' ? text + ' ₽' : text + (code ? ' ' + code : '');
-    }
-    return '';
-}
-
-function renderVipCard() {
-    const btn = document.getElementById('vip-status-btn');
-    if (!btn) return;
-    const priceEl = document.getElementById('vip-price');
-    const noteEl = document.getElementById('vip-note');
-    const ctaEl = document.getElementById('vip-cta');
-    if (state.isVip) {
-        btn.disabled = true;
-        if (priceEl) priceEl.textContent = '';
-        if (noteEl) noteEl.textContent = 'реклама уже отключена';
-        if (ctaEl) ctaEl.textContent = 'VIP АКТИВЕН';
-        return;
-    }
-    btn.disabled = false;
-    const price = formatProductPrice(vipProduct) || VIP_PRICE_FALLBACK;
-    if (priceEl) priceEl.textContent = price;
-    if (noteEl) noteEl.textContent = 'одна покупка, навсегда';
-    if (ctaEl) ctaEl.textContent = 'КУПИТЬ ЗА ' + price;
-    btn.title = 'Отключить рекламу навсегда';
-}
-
-function loadVipProduct(sdk) {
-    if (!sdk || !sdk.store || typeof sdk.store.getProducts !== 'function') {
-        renderVipCard();
-        return Promise.resolve();
-    }
-    return Promise.resolve(sdk.store.getProducts())
-        .then(list => {
-            const arr = Array.isArray(list) ? list : (list && Array.isArray(list.products) ? list.products : []);
-            vipProduct = arr.find(p => p && (p.id === 'vip_status' || p.productId === 'vip_status' || p.tag === 'vip_status')) || null;
-            renderVipCard();
-        })
-        .catch(err => {
-            console.warn('Pikabu store.getProducts error:', err);
-            renderVipCard();
-        });
-}
-
 function checkVipPurchase(sdk) {
     if (!sdk || !sdk.store || typeof sdk.store.getPurchases !== 'function') {
         return Promise.resolve();
@@ -2072,11 +2054,19 @@ function initPlatformSDK() {
             }
 
             updatePlayerProfileInfo();
-            loadVipProduct(pkbSdk);
 
             const purchasesPromise = checkVipPurchase(pkbSdk);
             const dataPromise = readCloudStorage(pkbSdk).then(cloudData => {
                 if (cloudData && typeof cloudData === 'object') {
+                    if (
+                        Number(cloudData.gamesPlayed || 0) > 0 ||
+                        Number(cloudData.xp || 0) > 0 ||
+                        Number(cloudData.bank || 0) > 0 ||
+                        Number(cloudData.pvpWins || 0) > 0 ||
+                        Number(cloudData.pvpLosses || 0) > 0
+                    ) {
+                        isReturningPlayer = true;
+                    }
                     hydrateState(cloudData);
                 }
             });
@@ -2086,8 +2076,10 @@ function initPlatformSDK() {
             if (isSettled) return;
             isSettled = true;
             clearTimeout(timeoutId);
-            updateMenuUI();
-            notifyGameStarted();
+            return showPreloaderAd().finally(() => {
+                updateMenuUI();
+                notifyGameStarted();
+            });
         }).catch(err => {
             if (isSettled) return;
             isSettled = true;
@@ -2133,6 +2125,19 @@ function initPlatformSDK() {
 
 function loadLocal(renderMenu = true) {
     try {
+        if (!visitCounted) {
+            visitCounted = true;
+            const prevVisits = parseInt(localStorage.getItem('retroQuizVisits') || '0', 10) || 0;
+            const prevGames = parseInt(localStorage.getItem('retroQuizGamesPlayed') || '0', 10) || 0;
+            const prevXp = parseInt(localStorage.getItem('retroQuizXP') || '0', 10) || 0;
+            const prevBank = parseInt(localStorage.getItem('retroQuizBank') || '0', 10) || 0;
+            const prevPvpW = parseInt(localStorage.getItem('retroQuizPvPWins') || '0', 10) || 0;
+            const prevPvpL = parseInt(localStorage.getItem('retroQuizPvPLosses') || '0', 10) || 0;
+            if (prevVisits >= 1 || prevGames > 0 || prevXp > 0 || prevBank > 0 || prevPvpW > 0 || prevPvpL > 0) {
+                isReturningPlayer = true;
+            }
+            localStorage.setItem('retroQuizVisits', String(prevVisits + 1));
+        }
         const localData = {
             bank: parseInt(localStorage.getItem('retroQuizBank')),
             inv: JSON.parse(localStorage.getItem('retroQuizInventory')),
@@ -2155,7 +2160,6 @@ function loadLocal(renderMenu = true) {
 }
 
 function syncData() {
-    if (typeof pushLeaderboardScores === 'function') pushLeaderboardScores(false);
     // 1. Dual-layer persistence: always write to localStorage for offline fallback
     try {
         localStorage.setItem('retroQuizBank', state.bank);
@@ -2212,7 +2216,7 @@ function saveAch() { syncData(); }
 // TUTORIAL
 let currentTutPage = 0;
 const TUT_PAGES = [
-    { title: 'ПРАВИЛА (1/3): БАНК', content: 'Цель игры — правильно ответить на <b>25 вопросов</b> и забрать главный приз — <b>1&nbsp;000&nbsp;000&nbsp;000 монет (1&nbsp;Миллиард)</b>!<br><br>Вопросы <b>5, 10, 15 и 20</b> являются <span style="color:#eab308;">несгораемыми суммами</span>. Если вы ответите на них, ваш выигрыш не сгорит при последующей ошибке. Если проиграете до 5-го вопроса — уйдете без выигрыша.' },
+    { title: 'ПРАВИЛА (1/3): БАНК', content: 'Цель игры — правильно ответить на <b>25 вопросов</b> и забрать главный приз — <b>1 000 000 000 монет (1 Миллиард)</b>!<br><br>Вопросы <b>5, 10, 15 и 20</b> являются <span style="color:#eab308;">несгораемыми суммами</span>. Если вы ответите на них, ваш выигрыш не сгорит при последующей ошибке. Если проиграете до 5-го вопроса — уйдете без выигрыша.' },
     { title: 'ПРАВИЛА (2/3): ПОДСКАЗКИ', content: 'Используйте подсказки с умом:<br>- <b>50/50:</b> убирает 2 неверных ответа.<br>- <b>ЗВОНОК ДРУГУ:</b> друг дает вероятный ответ.<br>- <b>ПОМОЩЬ ЗАЛА:</b> зрители голосуют за ответ.<br>- <b>ВРЕМЯ:</b> +30 секунд к таймеру.<br><br>Стартовый запас ограничен, но дополнительные подсказки и страховку от ошибок можно купить в <b>Магазине</b>.' },
     { title: 'ПРАВИЛА (3/3): ДУЭЛИ & VIP', content: '• На каждый вопрос дается 60 секунд. Отвечайте быстрее 5 секунд, чтобы запустить <b>комбо-бонус скорости</b>!<br>• Сражайтесь в <b>PvP-Дуэлях</b> 1-на-1, зарабатывая опыт и монеты быстрее!<br>• Станьте <b>VIP</b>, чтобы навсегда отключить рекламу, получать бесплатные оживления и забирать +10 000 монет каждые 5 минут!' }
 ];
@@ -2299,7 +2303,27 @@ function updateMenuUI() {
             noAdsBtn.style.display = 'flex';
         }
     }
-    renderVipCard();
+    const vipBtn = document.getElementById('vip-status-btn');
+    if (vipBtn) {
+        if (state.isVip) {
+            vipBtn.innerHTML = '<span style="display:flex; align-items:center; gap:8px; color:#22c55e; font-weight:bold;">👑 VIP СТАТУС АКТИВИРОВАН</span><span style="font-size:9px; color:#ffd700; text-transform:none; text-align:center;">Все VIP-бонусы активны навсегда!<br>• Без рекламы • Бесплатные оживления • x2 монеты • x2 комбо</span>';
+            vipBtn.disabled = true;
+            vipBtn.style.borderColor = '#22c55e';
+            vipBtn.style.height = '75px';
+        } else {
+            vipBtn.disabled = false;
+            vipBtn.style.borderColor = '#eab308';
+            vipBtn.style.height = '110px';
+            vipBtn.innerHTML = `<span style="display:flex; align-items:center; gap:8px; font-weight: bold; font-size:13px; color:#eab308;">👑 VIP СТАТУС (ОТКЛЮЧЕНИЕ РЕКЛАМЫ)</span>
+            <span style="font-size:9px; color:#aaa; text-transform:none; text-align:center;">
+                • Навсегда отключает всю обязательную рекламу!<br>
+                • Вторая жизнь дается МГНОВЕННО и БЕСПЛАТНО!<br>
+                • Получение +10 000 монет каждые 5 минут БЕЗ РЕКЛАМЫ!<br>
+                • Удваивает скорость начисления комбо-бонусов!<br>
+                • Удваивает награду за Вопрос Дня (+10 000 монет)!
+            </span>`;
+        }
+    }
     
     // Update profile
     const pInfo = getLevelInfo(state.xp);
@@ -2371,13 +2395,9 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function formatBank(num) {
-    const short = (value, suffix) => {
-        const s = (Math.round(value * 10) / 10).toString();
-        return s + suffix;
-    };
-    if(num >= 1000000000) return short(num/1000000000, 'B');
-    if(num >= 1000000) return short(num/1000000, 'M');
-    if(num >= 1000) return short(num/1000, 'K');
+    if(num >= 1000000000) return (num/1000000000).toFixed(1) + 'B';
+    if(num >= 1000000) return (num/1000000).toFixed(1) + 'M';
+    if(num >= 1000) return (num/1000).toFixed(1) + 'K';
     return num;
 }
 
@@ -2622,7 +2642,6 @@ function startTransition(targetScene, setupCallback = null) {
             const target = document.getElementById(targetScene);
             if (target) target.classList.add('active');
             state.currentScene = targetScene;
-            if (typeof Music !== 'undefined') { try { Music.setScene(targetScene); } catch (e) {} }
             updateMenuUI();
         } catch (e) {
             console.error("Transition Error:", e);
@@ -2640,6 +2659,7 @@ function startTransition(targetScene, setupCallback = null) {
             if (startBank) startBank.textContent = formatBank(state.bank);
             const sb = document.getElementById('shop-bank');
             if (sb) sb.textContent = 'ВАШ БАНК: ' + formatBank(state.bank);
+            Music.stop();
         }
         if (targetScene === 'scene-gameplay') {
             if (!isDocumentHidden() && !state.isAdPlaying) {
@@ -2691,7 +2711,6 @@ function openStore() {
 
 function renderStore() {
     document.getElementById('store-bank').textContent = formatBank(state.bank);
-    renderVipCard();
     
     // Cooldown logic for Free Coins button
     const freeBtn = document.getElementById('free-coins-btn');
@@ -2808,10 +2827,7 @@ function openAchievements() {
             { id: 'Theme music', name: 'МЕЛОМАН', desc: 'Пройти тему Музыка', art: ['...ccccc','...c...c','...c...c','...c...c','.ccc..cc','cccc.ccc','.cc...cc','........'] },
             { id: 'Theme sport', name: 'ЧЕМПИОН', desc: 'Пройти тему Спорт', art: ['..gggg..','.gwwwwg.','gwggggwg','gwggggwg','.gwwwwg.','..gggg..','........','........'] },
             { id: 'Theme tech', name: 'ИНЖЕНЕР', desc: 'Пройти тему Технологии', art: ['..c..c..','.cccccc.','c.cccc.c','cc.yy.cc','cc.yy.cc','c.cccc.c','.cccccc.','..c..c..'] },
-            { id: 'Theme hardcore', name: 'ЛЕГЕНДА', desc: 'Пройти тему Хардкор', art: ['...rr...','..rrrr..','.rrryrr.','rrryyrrr','rryyyyrr','.rryyrr.','..rrrr..','........'] },
-            { id: 'Endless 10', name: 'ДЕСЯТКА', desc: 'Серия 10 в бесконечной дороге', art: ['........','..y.y.y.','.yyyyyyy','.y.y.y.y','.yyyyyyy','..y.y.y.','........','........'] },
-            { id: 'Endless 25', name: 'МАРАФОНЕЦ', desc: 'Серия 25 в бесконечной дороге', art: ['..gggg..','.gggggg.','gg.gg.gg','gggggggg','.gggggg.','..gggg..','...gg...','...gg...'] },
-            { id: 'Endless 50', name: 'НЕОСТАНОВИМЫЙ', desc: 'Серия 50 в бесконечной дороге', art: ['...rr...','..r.rr..','.r.rr.r.','rrrrrrrr','.r.rr.r.','..r.rr..','...rr...','........'] }
+            { id: 'Theme hardcore', name: 'ЛЕГЕНДА', desc: 'Пройти тему Хардкор', art: ['...rr...','..rrrr..','.rrryrr.','rrryyrrr','rryyyyrr','.rryyrr.','..rrrr..','........'] }
         ];
         const cont = document.getElementById('ach-list');
         cont.innerHTML = '';
@@ -3265,7 +3281,7 @@ function handleAnswer(selectedIndex) {
                 state.bank += speedBonus;
                 saveBank();
                 spawnCoinAnim(speedBonus);
-                showPopup(`⚡ SPEED COMBO x${state.combo.multiplier.toFixed(1)}! +${formatBank(speedBonus)} (бонус)`);
+                showPopup(`⚡ SPEED COMBO x${state.combo.multiplier.toFixed(1)}! +${speedBonus} (бонус)`);
             } else {
                 state.combo.count = 0;
                 state.combo.multiplier = 1.0;
@@ -3579,112 +3595,6 @@ function openLeaderboard() {
     });
 }
 
-// Адрес сервера общего рейтинга. Пусто — рейтинг работает только локально.
-var LEADERBOARD_API_URL = 'https://doroga-leaderboard.94853gpt.workers.dev';
-var lastLeaderboardPush = 0;
-
-function leaderboardPlayerKey() {
-    try {
-        let key = localStorage.getItem('retroQuizLbKey');
-        if (!key || !/^[a-f0-9]{16,64}$/.test(key)) {
-            key = '';
-            if (window.crypto && typeof window.crypto.randomUUID === 'function') {
-                key = window.crypto.randomUUID().replace(/-/g, '');
-            } else {
-                for (let i = 0; i < 32; i++) key += Math.floor(Math.random() * 16).toString(16);
-            }
-            localStorage.setItem('retroQuizLbKey', key);
-        }
-        return key;
-    } catch (e) {
-        return 'localanonymouskey';
-    }
-}
-
-function endlessBestStreak() {
-    try { return Math.max(0, parseInt(localStorage.getItem('endlessRoadBest'), 10) || 0); } catch (e) { return 0; }
-}
-
-function leaderboardValue(boardName) {
-    if (boardName === 'endless_board') return endlessBestStreak();
-    const raw = boardName === 'bank_board' ? state.bank : (boardName === 'pvp_board' ? state.pvpWins : state.xp);
-    return Math.max(0, Math.floor(Number(raw) || 0));
-}
-
-function leaderboardFormat(boardName, value) {
-    const number = Number(value) || 0;
-    if (boardName === 'bank_board') return `${formatBank(number)} 🪙`;
-    if (boardName === 'pvp_board') return `${number} ⚔️`;
-    if (boardName === 'endless_board') return `${number} СЕРИЯ`;
-    return `${number.toLocaleString('en-US')} XP`;
-}
-
-function leaderboardMyName() {
-    const base = (state.playerName && typeof state.playerName === 'string' && state.playerName.trim() !== '')
-        ? state.playerName.trim()
-        : 'Игрок';
-    // Игроки без входа в Пикабу раньше все назывались «Гость» и сливались в одну строку.
-    // Добавляем короткий кусок их личного ключа, чтобы каждый был уникален.
-    if (base === 'Гость') {
-        return 'Гость ' + leaderboardPlayerKey().slice(0, 4);
-    }
-    return base;
-}
-
-function pushLeaderboardScores(force) {
-    if (!LEADERBOARD_API_URL) return;
-    const now = Date.now();
-    if (!force && now - lastLeaderboardPush < 60000) return;
-    lastLeaderboardPush = now;
-    const key = leaderboardPlayerKey();
-    const name = leaderboardMyName();
-    ['xp_board', 'bank_board', 'pvp_board'].forEach(board => {
-        const value = leaderboardValue(board);
-        // Раньше игроки, которые не набрали очков (например, ответили неверно на первый вопрос),
-        // не попадали в рейтинг вообще. Теперь записываем и нулевые значения, чтобы живые игроки
-        // тоже отображались (сервер хранит MAX, поэтому ноль не затирает уже набранный результат).
-        if (!Number.isFinite(value) || value < 0) return;
-        fetch(LEADERBOARD_API_URL + '/api/score', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ board: board, key: key, name: name, value: value })
-        }).catch(() => {});
-    });
-}
-
-function renderLeaderboardRows(list, rows, boardName, note) {
-    list.innerHTML = '';
-    if (note) {
-        const noteEl = document.createElement('div');
-        noteEl.style.cssText = 'font-size:9px; color:#888; padding:4px 2px; text-align:center;';
-        noteEl.textContent = note;
-        list.appendChild(noteEl);
-    }
-    const medals = ['🥇', '🥈', '🥉'];
-    rows.forEach((entry, idx) => {
-        const rank = entry.rank || (idx + 1);
-        const div = document.createElement('div');
-        div.className = 'lb-item' + (entry.isMe ? ' lb-me' : '');
-
-        const rankEl = document.createElement('span');
-        rankEl.className = 'lb-rank';
-        rankEl.textContent = medals[rank - 1] || ('#' + rank);
-
-        const nameEl = document.createElement('span');
-        nameEl.className = 'lb-name';
-        nameEl.textContent = entry.name;
-
-        const scoreEl = document.createElement('span');
-        scoreEl.className = 'lb-score';
-        scoreEl.textContent = leaderboardFormat(boardName, entry.value);
-
-        div.appendChild(rankEl);
-        div.appendChild(nameEl);
-        div.appendChild(scoreEl);
-        list.appendChild(div);
-    });
-}
-
 function loadLeaderboard(boardName) {
     currentBoard = boardName;
     const list = document.getElementById('lb-list');
@@ -3694,11 +3604,6 @@ function loadLeaderboard(boardName) {
     const tabXp = document.getElementById('lb-tab-xp');
     const tabBank = document.getElementById('lb-tab-bank');
     const tabPvp = document.getElementById('lb-tab-pvp');
-    const tabEndless = document.getElementById('lb-tab-endless');
-    if (tabEndless) {
-        tabEndless.style.background = boardName === 'endless_board' ? 'var(--text-orange)' : 'transparent';
-        tabEndless.style.color = boardName === 'endless_board' ? '#000' : 'var(--text-white)';
-    }
     if (tabXp) {
         tabXp.style.background = boardName === 'xp_board' ? 'var(--text-orange)' : 'transparent';
         tabXp.style.color = boardName === 'xp_board' ? '#000' : 'var(--text-white)';
@@ -3712,89 +3617,81 @@ function loadLeaderboard(boardName) {
         tabPvp.style.color = boardName === 'pvp_board' ? '#000' : 'var(--text-white)';
     }
 
-    const myValue = leaderboardValue(boardName);
-    const myName = leaderboardMyName();
+    const playerName = (state.playerName && typeof state.playerName === 'string' && state.playerName.trim() !== '')
+        ? state.playerName
+        : 'ВЫ';
 
-    const showLocal = (reason) => {
-        renderLeaderboardRows(list, [{ name: myName, value: myValue, isMe: true, rank: 1 }], boardName, 'ОБЩИЙ РЕЙТИНГ НЕДОСТУПЕН');
-        if (reason) {
-            const why = document.createElement('div');
-            why.style.cssText = 'font-size:8px; color:#64748b; padding:2px 4px; text-align:center; line-height:1.6;';
-            why.textContent = reason;
-            list.appendChild(why);
+    const boards = {
+        xp_board: {
+            npcs: [
+                { name: 'CyberMega', value: 82500 },
+                { name: 'RetroWizard', value: 64200 },
+                { name: '8BitHero', value: 51900 },
+                { name: 'PixelKing', value: 42100 },
+                { name: 'NostalgiaGamer', value: 33500 }
+            ],
+            playerValue: Math.max(0, Number(state.xp) || 0),
+            format: v => `${v.toLocaleString('en-US')} XP`
+        },
+        bank_board: {
+            npcs: [
+                { name: 'CryptoScrooge', value: 850000000 },
+                { name: 'GoldDigger', value: 420000000 },
+                { name: 'LuckyInvestor', value: 150000000 },
+                { name: 'BankBuster', value: 85000000 },
+                { name: 'ThriftRetro', value: 24000000 }
+            ],
+            playerValue: Math.max(0, Number(state.bank) || 0),
+            format: v => `${formatBank(v)} 🪙`
+        },
+        pvp_board: {
+            npcs: [
+                { name: 'MasterMind', value: 184 },
+                { name: 'DuelKing', value: 142 },
+                { name: 'SharpShooter', value: 99 },
+                { name: 'GhostRider', value: 72 },
+                { name: 'SniperScope', value: 48 }
+            ],
+            playerValue: Math.max(0, Number(state.pvpWins) || 0),
+            format: v => `${v} ⚔️`
         }
-        // На телефоне сеть иногда «висит» без ответа. Даём кнопку, чтобы не гадать.
-        const retry = document.createElement('button');
-        retry.className = 'btn';
-        retry.style.cssText = 'margin:10px auto 0 auto; display:block; font-family:var(--font-main); font-size:10px; padding:8px 14px;';
-        retry.textContent = 'ПОВТОРИТЬ';
-        retry.addEventListener('click', () => loadLeaderboard(currentBoard));
-        list.appendChild(retry);
     };
 
-    // Сеть может не ответить: 10 секунд и переходим к локальным данным.
-    const fetchWithTimeout = (url, options) => {
-        const controller = typeof AbortController === 'function' ? new AbortController() : null;
-        const opts = Object.assign({}, options || {});
-        if (controller) opts.signal = controller.signal;
-        let timedOut = false;
-        const timer = setTimeout(() => { timedOut = true; if (controller) controller.abort(); }, 10000);
-        return fetch(url, opts)
-            .catch(err => {
-                // Показываем причину прямо в списке: без неё не понять, что мешает.
-                const msg = timedOut ? 'ТАЙМАУТ 10 С' : 'СЕТЬ: ' + ((err && err.message) || 'ошибка');
-                err.lbReason = msg;
-                throw err;
-            })
-            .finally(() => clearTimeout(timer));
-    };
+    const board = boards[boardName] || boards.xp_board;
+    const entries = board.npcs.map(npc => ({ name: npc.name, value: npc.value, isMe: false }));
+    entries.push({ name: playerName, value: board.playerValue, isMe: true });
 
-    if (!LEADERBOARD_API_URL) {
-        showLocal();
-        return;
-    }
+    entries.sort((a, b) => {
+        if (b.value !== a.value) return b.value - a.value;
+        return a.isMe ? -1 : (b.isMe ? 1 : 0);
+    });
 
-    list.innerHTML = '<div class="lb-item"><span class="lb-name">ЗАГРУЗКА...</span></div>';
+    const medals = ['🥇', '🥈', '🥉'];
+    entries.forEach((entry, idx) => {
+        const rank = idx + 1;
+        const rankStr = medals[idx] || ('#' + rank);
+        const div = document.createElement('div');
+        div.className = 'lb-item' + (entry.isMe ? ' lb-me' : '');
 
-    const key = leaderboardPlayerKey();
-    const sendMine = Number.isFinite(myValue) && myValue >= 0
-        ? fetchWithTimeout(LEADERBOARD_API_URL + '/api/score', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ board: boardName, key: key, name: myName, value: myValue })
-        }).catch(() => {})
-        : Promise.resolve();
+        const rankEl = document.createElement('span');
+        rankEl.className = 'lb-rank';
+        rankEl.textContent = rankStr;
 
-    sendMine
-        .then(() => fetchWithTimeout(
-            LEADERBOARD_API_URL + '/api/leaderboard?board=' + encodeURIComponent(boardName) +
-            '&key=' + encodeURIComponent(key) + '&limit=20'
-        ))
-        .then(response => {
-            if (!response.ok) throw new Error('http ' + response.status);
-            return response.json();
-        })
-        .then(data => {
-            if (!data || !Array.isArray(data.entries)) throw new Error('bad data');
-            const rows = data.entries.map((item, index) => ({
-                name: item.name,
-                value: item.value,
-                isMe: !!(data.me && data.me.rank === index + 1),
-                rank: index + 1
-            }));
-            if (data.me && data.me.rank > rows.length) {
-                rows.push({ name: myName, value: data.me.value, isMe: true, rank: data.me.rank });
-            }
-            if (!rows.length) {
-                rows.push({ name: myName, value: myValue, isMe: true, rank: 1 });
-            }
-            renderLeaderboardRows(list, rows, boardName, '');
-        })
-        .catch(err => {
-            console.warn('Leaderboard failed', err);
-            showLocal((err && err.lbReason) || ('ОШИБКА: ' + ((err && err.message) || 'неизвестно')));
-        });
+        const nameEl = document.createElement('span');
+        nameEl.className = 'lb-name';
+        nameEl.textContent = entry.name;
+
+        const scoreEl = document.createElement('span');
+        scoreEl.className = 'lb-score';
+        scoreEl.textContent = board.format(entry.value);
+
+        div.appendChild(rankEl);
+        div.appendChild(nameEl);
+        div.appendChild(scoreEl);
+        list.appendChild(div);
+    });
 }
+
 
 // ============================================================
 // DAILY QUESTION
@@ -3987,13 +3884,13 @@ function renderDailyQuestion() {
         const wasCorrect = answered === 'correct';
         box.className = 'daily-box daily-answered';
         box.onclick = null;
-        box.innerHTML = `<div class="daily-title">ВОПРОС ДНЯ — ${wasCorrect ? '✓ ВЕРНО' : '✗ НЕВЕРНО'}</div><div class="daily-q">${q.q}</div><div style="font-size:10px; color:#22c55e; margin-top:8px;">ОТВЕТ: ${q.a[q.correct]}</div>`;
+        box.innerHTML = `<div class="daily-title">📅 ВОПРОС ДНЯ — ${wasCorrect ? '✓ ВЕРНО' : '✗ НЕВЕРНО'}</div><div class="daily-q">${q.q}</div><div style="font-size:10px; color:#22c55e; margin-top:8px;">ОТВЕТ: ${q.a[q.correct]}</div>`;
         return;
     }
 
     const dailyTitle = state.isVip
-        ? 'ВОПРОС ДНЯ — +10 000 МОНЕТ (VIP)'
-        : 'ВОПРОС ДНЯ — +5 000 МОНЕТ';
+        ? '📅 ВОПРОС ДНЯ — +10 000 МОНЕТ (VIP)'
+        : '📅 ВОПРОС ДНЯ — +5 000 МОНЕТ';
     box.className = 'daily-box';
     box.innerHTML = `<div class="daily-title">${dailyTitle}</div><div class="daily-q">${q.q}</div><div style="font-size:10px; color:#aaa; margin-top:6px;">НАЖМИТЕ ЧТОБЫ ОТВЕТИТЬ</div>`;
     box.onclick = () => _showDailyAnswers(q, todayKey);
@@ -4002,7 +3899,7 @@ function renderDailyQuestion() {
 function _showDailyAnswers(q, todayKey) {
     const box = document.getElementById('daily-question-box');
     box.onclick = null;
-    let html = `<div class="daily-title">ВОПРОС ДНЯ — ВЫБЕРИТЕ ОТВЕТ</div><div class="daily-q">${q.q}</div><div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">`;
+    let html = `<div class="daily-title">📅 ВОПРОС ДНЯ — ВЫБЕРИТЕ ОТВЕТ</div><div class="daily-q">${q.q}</div><div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">`;
     q.a.forEach((ans, i) => {
         html += `<button onclick="answerDaily(${i})" style="font-size:10px; padding:6px 10px; height:auto; line-height:1.4;">${ans}</button>`;
     });
@@ -4964,15 +4861,6 @@ window.updateQuestsBadge = updateQuestsBadge;
 window.clearPvpTimers = clearPvpTimers;
 window.getLevelInfo = getLevelInfo;
 // --- END PVP LOGIC ---
-</script>
-<!-- Режим «Бесконечная дорога». Сцена и логика лежат в отдельных файлах. -->
-<script>
-(function () {
-    var s = document.createElement('script');
-    s.src = 'endless-mode.js';
-    s.onerror = function () { console.error('endless-mode.js не загрузился'); };
-    document.body.appendChild(s);
-})();
 </script>
 </body>
 </html>
