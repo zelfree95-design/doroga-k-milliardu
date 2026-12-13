@@ -1,0 +1,15 @@
+# Local test, QA & tooling files (keep GitHub Pages root clean)
+node_modules/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+tests/
+playwright.config.ts
+package.json
+package-lock.json
+validate_build.js
+pikabu_store_kit/
+.agents/
+tmp/
+*.log
