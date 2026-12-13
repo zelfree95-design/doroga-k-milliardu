@@ -10,6 +10,8 @@ package.json
 package-lock.json
 validate_build.js
 pikabu_store_kit/
+AGENTS.md
+PROJECT.md
 .agents/
 tmp/
 *.log

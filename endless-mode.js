@@ -10,7 +10,8 @@
     var BOARD = 'endless_board';
     var E = {
         running: false, deck: [], pos: 0,
-        streak: 0, best: 0, coins: 0, shield: 1, used5050: false, usedRevive: false, submitted: false,
+        streak: 0, best: 0, coins: 0, shield: 1, used5050: false, usedRevive: false, doubled: false, submitted: false,
+        trackedFirstAnswer: false,
         timer: null, timeLeft: 0, timeTotal: 0, locked: false, cur: null,
         introPage: 0
     };
@@ -162,6 +163,10 @@
         var buttons = $('e-answers').querySelectorAll('.e-answer');
         if (selected === correct) {
             btn.classList.add('correct');
+            if (!E.trackedFirstAnswer) {
+                E.trackedFirstAnswer = true;
+                if (typeof trackFunnelEvent === 'function') { try { trackFunnelEvent('endless_answer', 'endless'); } catch (e) {} }
+            }
             E.streak++;
             var gain = E.streak * E.streak * 50;
             E.coins += gain;
@@ -237,6 +242,16 @@
             revive.style.display = showRevive ? '' : 'none';
             revive.disabled = false;
         }
+        var dbl = $('e-double');
+        if (dbl) {
+            var showDouble = E.coins > 0 && !E.doubled;
+            dbl.hidden = !showDouble;
+            dbl.style.display = showDouble ? '' : 'none';
+            dbl.disabled = false;
+            dbl.textContent = (typeof state !== 'undefined' && state && state.isVip)
+                ? '👑 ×2 БОНУС МОНЕТ (VIP)'
+                : '🎬 ×2 МОНЕТ ЗА РЕКЛАМУ';
+        }
         panel.hidden = false;
     }
 
@@ -249,6 +264,7 @@
         E.running = false; stopTimer();
         if (typeof AudioManager !== 'undefined' && AudioManager.lose) { try { AudioManager.lose(); } catch (e) {} }
         if (typeof syncData === 'function') { try { syncData(); } catch (e) {} }
+        if (typeof trackFunnelEvent === 'function') { try { trackFunnelEvent('endless_end', 'endless'); } catch (e) {} }
         markBestOnButton();
         submitRun();
         showResult(reason === 'ВРЕМЯ ВЫШЛО' ? 'ВРЕМЯ ВЫШЛО' : 'ЗАБЕГ ОКОНЧЕН');
@@ -260,11 +276,13 @@
         hideOverlays();
         E.running = true;
         E.deck = buildDeck(); E.pos = 0;
-        E.streak = 0; E.coins = 0; E.shield = 1; E.used5050 = false; E.usedRevive = false; E.submitted = false;
+        E.streak = 0; E.coins = 0; E.shield = 1; E.used5050 = false; E.usedRevive = false; E.doubled = false; E.submitted = false;
+        E.trackedFirstAnswer = false;
         E.locked = false;
         E.best = loadBest();
         var b = $('e-5050'); if (b) b.disabled = false;
         updateHud();
+        if (typeof trackFunnelEvent === 'function') { try { trackFunnelEvent('endless_start', 'endless'); } catch (e) {} }
         if (!introSeen()) {
             E.introPage = 0;
             renderIntro();
@@ -291,6 +309,38 @@
         markIntroSeen();
         if ($('e-intro')) $('e-intro').hidden = true;
         askNext();
+    }
+
+    function doubleCoins() {
+        if (E.doubled || E.coins <= 0) return;
+        var dblBtn = $('e-double');
+        if (dblBtn) dblBtn.disabled = true;
+        var grant = function () {
+            var bonus = E.coins;
+            E.coins += bonus;
+            E.doubled = true;
+            if (typeof state !== 'undefined' && state) {
+                state.bank = (state.bank || 0) + bonus;
+            }
+            if (typeof saveBank === 'function') { try { saveBank(); } catch (e) {} }
+            if (typeof trackFunnelEvent === 'function') { try { trackFunnelEvent('ad_reward', 'endless_x2'); } catch (e) {} }
+            updateHud();
+            if ($('e-result-coins')) $('e-result-coins').textContent = fmt(E.coins);
+            if (dblBtn) { dblBtn.hidden = true; dblBtn.style.display = 'none'; }
+            if (typeof showPopup === 'function') { try { showPopup('🎉 МОНЕТЫ УДВОЕНЫ: +' + fmt(bonus)); } catch (e) {} }
+            if (typeof AudioManager !== 'undefined' && AudioManager.coinChime) { try { AudioManager.coinChime(); } catch (e) {} }
+        };
+        if (typeof state !== 'undefined' && state && state.isVip) {
+            grant();
+            return;
+        }
+        if (typeof showRewarded === 'function') {
+            showRewarded(grant, function () {
+                if (!E.doubled && dblBtn) dblBtn.disabled = false;
+            });
+        } else {
+            grant();
+        }
     }
 
     function revive() {
@@ -382,6 +432,8 @@
         if (introNextBtn) introNextBtn.addEventListener('click', introNext);
         var reviveBtn = $('e-revive');
         if (reviveBtn) reviveBtn.addEventListener('click', revive);
+        var doubleBtn = $('e-double');
+        if (doubleBtn) doubleBtn.addEventListener('click', doubleCoins);
         var againBtn = $('e-again');
         if (againBtn) againBtn.addEventListener('click', function () { beginRun(); if (typeof Music !== 'undefined' && Music.setScene) { try { Music.setScene('scene-gameplay'); } catch (e) {} } });
         var menuBtn = $('e-menu');

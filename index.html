@@ -439,10 +439,66 @@ function renderQuestsModal() {
         }
         .rotate-icon { width: 100px; height: 100px; margin-bottom: 20px; animation: rotateAnim 2s infinite ease-in-out; image-rendering: pixelated; }
         @keyframes rotateAnim { 0% { transform: rotate(0deg); } 50% { transform: rotate(-90deg); } 100% { transform: rotate(-90deg); } }
-        @media screen and (orientation: portrait) and (max-width: 767px) {
-            #rotate-overlay { display: flex; flex-direction: column; }
-            #game-container { display: none; }
-        }
+        .menu-dual-row { display: flex; gap: 8px; width: 400px; max-width: 100%; }
+        .menu-dual-row button { flex: 1; width: auto !important; min-width: 0; height: 44px; font-size: 13px !important; padding: 6px 4px; }
+        #rotate-overlay { display: none !important; }
+        body.is-portrait .mute-btn { top: 10px; right: 48px; width: 32px; height: 32px; }
+        body.is-portrait .no-ads-btn { top: 10px; right: 10px; width: 32px; height: 32px; }
+        body.is-portrait #player-profile { top: 10px !important; left: 10px !important; gap: 6px !important; max-width: 265px; }
+        body.is-portrait #profile-avatar { width: 32px !important; height: 32px !important; font-size: 16px !important; flex-shrink: 0; }
+        body.is-portrait #profile-main-name { font-size: 11px !important; }
+        body.is-portrait #profile-level { font-size: 8px !important; }
+        body.is-portrait #scene-start h1 { font-size: 20px; margin-top: 58px; padding: 0 10px; line-height: 1.35; }
+        body.is-portrait #scene-start .subtitle { font-size: 13px; margin-top: 8px; }
+        body.is-portrait #scene-start .separator { width: 88%; margin: 6px auto; }
+        body.is-portrait .menu-buttons { padding: 0 16px; width: 100%; box-sizing: border-box; gap: 7px; }
+        body.is-portrait .menu-buttons > button,
+        body.is-portrait .menu-dual-row { width: 100%; max-width: 360px; box-sizing: border-box; }
+        body.is-portrait [data-testid="play-btn"] { height: 50px !important; font-size: 22px !important; }
+        body.is-portrait .menu-dual-row button { font-size: 11px !important; height: 42px !important; }
+        body.is-portrait #scene-start .daily-box { width: 92%; margin: 10px auto 12px auto; padding: 8px 10px; }
+        body.is-portrait h2 { font-size: 16px; margin-top: 52px; padding: 0 12px; }
+        body.is-portrait .gameplay-layout { flex-direction: column; padding: 48px 10px 10px; gap: 8px; }
+        body.is-portrait .game-side { width: 100%; order: -1; padding: 5px 6px; border-width: 2px; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; gap: 5px; justify-content: flex-start; touch-action: pan-x; box-sizing: border-box; }
+        body.is-portrait .game-side .ladder-item { flex: 0 0 auto; font-size: 8px; padding: 3px 6px; margin: 0; border: 1px solid #334155; }
+        body.is-portrait .game-side .ladder-item .l-num { min-width: auto; margin-right: 3px; }
+        body.is-portrait #q-header { margin-left: 0 !important; font-size: 11px; margin-bottom: 4px; }
+        body.is-portrait #q-timer { font-size: 11px; margin-bottom: 4px; }
+        body.is-portrait #host-mascot { width: 100%; height: 100%; }
+        body.is-portrait #scene-gameplay .game-main > div:nth-child(3) > div:first-child { width: 68px !important; height: 90px !important; border-width: 2px !important; }
+        body.is-portrait .q-text { min-height: 90px !important; font-size: 11px; padding: 8px 10px; border-width: 2px; line-height: 1.45; }
+        body.is-portrait .answers-grid { grid-template-columns: 1fr; gap: 7px; margin-top: 8px; }
+        body.is-portrait .answers-grid button { min-height: 44px; font-size: 11px; padding: 7px 9px; line-height: 1.35; }
+        body.is-portrait .answers-grid.opts-6,
+        body.is-portrait .answers-grid.opts-8 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+        body.is-portrait .answers-grid.opts-6 button,
+        body.is-portrait .answers-grid.opts-8 button { min-height: 40px; font-size: 9px; padding: 5px; }
+        body.is-portrait .lifelines { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; height: auto; margin-top: 8px; }
+        body.is-portrait .lifelines button { height: 36px; font-size: 8px; padding: 4px; line-height: 1.25; }
+        body.is-portrait #scene-pvp-gameplay { padding: 48px 10px 10px !important; }
+        body.is-portrait .pvp-avatar-box { padding: 4px 6px; gap: 6px; }
+        body.is-portrait #pvp-player-avatar,
+        body.is-portrait #pvp-enemy-avatar { width: 30px !important; height: 30px !important; font-size: 16px !important; }
+        body.is-portrait #pvp-player-name,
+        body.is-portrait #pvp-enemy-name { font-size: 9px !important; }
+        body.is-portrait .question-text { font-size: 11px; max-height: 92px; }
+        body.is-portrait #pvp-target-board { width: 150px !important; height: 150px !important; }
+        body.is-portrait #pvp-numeric-input { font-size: 15px; }
+        body.is-portrait #pvp-numeric-submit { font-size: 11px !important; padding: 6px 8px !important; }
+        body.is-portrait #scene-pvp-result { padding: 46px 12px 12px; justify-content: flex-start; overflow-y: auto; }
+        body.is-portrait #pvp-result-title { font-size: 17px; }
+        body.is-portrait .pvp-result-board { grid-template-columns: 1fr; gap: 8px; padding: 12px; }
+        body.is-portrait .pvp-result-vs { margin: 2px 0; }
+        body.is-portrait #scene-quests { padding-top: 50px; }
+        body.is-portrait #scene-store { padding-bottom: 18px; }
+        body.is-portrait #scene-leaderboard { padding: 0 12px 16px !important; }
+        body.is-portrait .ach-list { grid-template-columns: 1fr; max-height: none; }
+        body.is-portrait #scene-gameover-win h1,
+        body.is-portrait #scene-gameover-lose h1 { font-size: 24px; margin-top: 56px; }
+        body.is-portrait .gameover-buttons { margin-top: 20px; width: 100%; padding: 0 16px; box-sizing: border-box; }
+        body.is-portrait .gameover-buttons button { width: 100%; max-width: 340px; height: 52px; font-size: 13px; }
+        body.is-portrait .theme-btn { width: 45%; min-width: 150px; height: 52px; font-size: 10px; }
+        body.is-portrait .action-box { padding: 16px; font-size: 11px; }
         body.paused * {
             animation-play-state: paused !important;
         }
@@ -1012,7 +1068,10 @@ function renderQuestsModal() {
         <div class="separator"></div>
         <div class="menu-buttons">
             <button data-testid="play-btn" onclick="startTransition('scene-theme')" style="height: 60px; font-size: 32px; font-family: var(--font-main);">ИГРАТЬ</button>
-            <button data-testid="pvp-btn" onclick="startPvPMatchmaking()" style="height: 44px; font-size: 16px; border-color: #ef4444; color: #ef4444;">PVP ДУЭЛЬ</button>
+            <div class="menu-dual-row">
+                <button data-testid="pvp-btn" onclick="startPvPMatchmaking()" style="border-color: #ef4444; color: #ef4444;">PVP ДУЭЛЬ</button>
+                <button data-testid="sniper-btn" onclick="startSniperMode()" style="border-color: #f97316; color: #f97316;">🎯 СНАЙПЕР</button>
+            </div>
             <button data-testid="store-btn" onclick="openStore()" style="font-family: var(--font-main); font-size: 16px;">МАГАЗИН</button>
         </div>
         <div style="display: flex; gap: 15px; justify-content: center; margin-top: 15px;">
@@ -1088,6 +1147,11 @@ function renderQuestsModal() {
                 <span style="display:flex; align-items:center; gap:8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>БЕСПЛАТНЫЕ МОНЕТЫ</span>
                 <span style="font-size:9px; color:#aaa;">СМОТРЕТЬ РЕКЛАМУ</span>
             </button>
+
+            <button id="free-lifeline-btn" onclick="getFreeLifelineAd()" style="margin:0; color:#22c55e; border-color:#22c55e; width:100%; height:54px; font-size:11px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; box-sizing:border-box;">
+                <span style="display:flex; align-items:center; gap:8px;">🎁 +1 ПОДСКАЗКА</span>
+                <span style="font-size:9px; color:#aaa;">ЗА РЕКЛАМУ</span>
+            </button>
             
             <button id="vip-status-btn" onclick="buyVip()" class="vip-card">
                 <div class="vip-head">
@@ -1098,7 +1162,7 @@ function renderQuestsModal() {
                 <div class="vip-note" id="vip-note">одна покупка, навсегда</div>
                 <div class="vip-perks">
                     <span>⚡ второй шанс без рекламы</span>
-                    <span>💰 +10 000 монет каждые 5 минут</span>
+                    <span>💰 +2 500 монет каждые 10 минут</span>
                     <span>×2 комбо и вопрос дня</span>
                 </div>
                 <div class="vip-cta" id="vip-cta">КУПИТЬ ЗА 199 ₽</div>
@@ -1349,6 +1413,10 @@ function renderQuestsModal() {
                 <span style="display:flex; align-items:center; gap:8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>ВТОРОЙ ШАНС</span>
                 <span style="font-size:9px; color:#aaa;">СМОТРЕТЬ РЕКЛАМУ</span>
             </button>
+            <button id="double-win-btn" onclick="doubleWinWithAd()" style="display: none; color: #facc15; border-color: #facc15; flex-direction: column; gap: 4px; height: 64px;">
+                <span>🎬 ×2 ВЫИГРЫШ</span>
+                <span style="font-size:9px; color:#aaa;">СМОТРЕТЬ РЕКЛАМУ</span>
+            </button>
             <button onclick="goToMenu(this)">В МЕНЮ</button>
         </div>
     </div>
@@ -1427,10 +1495,25 @@ const container = document.getElementById('game-container');
     function resizeGame() {
         if (isInputFocused) return;
 
-    if (!container) return;
-    const scale = Math.min(window.innerWidth / 800, window.innerHeight / 600);
-    container.style.transform = `scale(${scale})`;
-}
+        if (!container) return;
+        const w = window.innerWidth || 800;
+        const h = window.innerHeight || 600;
+        const isPortrait = h > w && w <= 767;
+        document.body.classList.toggle('is-portrait', isPortrait);
+        if (isPortrait) {
+            const logicalW = 400;
+            const scale = w / logicalW;
+            const logicalH = Math.max(580, Math.round(h / scale));
+            container.style.width = logicalW + 'px';
+            container.style.height = logicalH + 'px';
+            container.style.transform = `scale(${scale})`;
+        } else {
+            container.style.width = '';
+            container.style.height = '';
+            const scale = Math.min(w / 800, h / 600);
+            container.style.transform = `scale(${scale})`;
+        }
+    }
 window.addEventListener('resize', resizeGame);
 resizeGame();
 
@@ -1608,8 +1691,8 @@ const Music = (() => {
     }
     function setScene(scene) {
         ensure();
-        // «Бесконечная дорога» — тоже игра, а не меню.
-        if (scene === 'scene-gameplay' || scene === 'scene-endless') {
+        // «Бесконечная дорога» и «Снайпер» — тоже игра, а не меню.
+        if (scene === 'scene-gameplay' || scene === 'scene-endless' || scene === 'scene-sniper') {
             if (current !== 'game') { pauseAll(); current = 'game'; }
             tryPlay(gameAudio);
         } else {
@@ -1639,7 +1722,7 @@ const Music = (() => {
     }
 
     return {
-        start() { setScene((state.currentScene === 'scene-gameplay' || state.currentScene === 'scene-endless') ? 'scene-gameplay' : 'menu'); },
+        start() { setScene((state.currentScene === 'scene-gameplay' || state.currentScene === 'scene-endless' || state.currentScene === 'scene-sniper') ? 'scene-gameplay' : 'menu'); },
         stop() { pauseAll(); },
         setScene,
         setVolume(v) { ensure(); menuAudio.volume = v; gameAudio.volume = v; }
@@ -1680,6 +1763,7 @@ function resumeGame() {
         }
     } else {
         if (audioCtx && audioCtx.state !== 'closed' && !isMuted) audioCtx.resume().catch(() => {});
+        if (state.currentScene === 'scene-endless' || state.currentScene === 'scene-sniper') Music.start();
     }
 }
 
@@ -1725,7 +1809,7 @@ document.addEventListener('dragstart', e => e.preventDefault());
 
 // Block iOS Safari overscroll bounce while preserving inner scrollable elements & interactive slider
 document.addEventListener('touchmove', e => {
-    if (!e.target.closest('#ach-list, #lb-list, #scene-quests, #themes-container, #scene-store, #pvp-numeric-slider, #pvp-numeric-area')) {
+    if (!e.target.closest('#ach-list, #lb-list, #scene-quests, #themes-container, #scene-store, #ladder-container, #pvp-numeric-slider, #pvp-numeric-area, #sniper-numeric-slider, #sniper-numeric-area')) {
         e.preventDefault();
     }
 }, { passive: false });
@@ -1780,6 +1864,42 @@ function notifyGameStarted() {
     }
 }
 
+let funnelSessionId = '';
+let bootTracked = false;
+let menuTracked = false;
+
+function trackFunnelEvent(eventName, mode) {
+    try {
+        if (!LEADERBOARD_API_URL || !eventName) return;
+        const testFunnelEnabled = typeof window !== 'undefined' && !!window.__ENABLE_TEST_FUNNEL__;
+        if (!testFunnelEnabled) {
+            if (isMockSdkMode()) return;
+            if (typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/i.test(location.hostname)) return;
+        }
+        if (!funnelSessionId) {
+            funnelSessionId = (window.crypto && typeof window.crypto.randomUUID === 'function')
+                ? window.crypto.randomUUID().slice(0, 24)
+                : ('s_' + Math.random().toString(36).slice(2, 12));
+        }
+        const isPortrait = typeof document !== 'undefined' && document.body.classList.contains('is-portrait');
+        const w = typeof window !== 'undefined' ? (window.innerWidth || 1024) : 1024;
+        const platform = isPortrait ? 'mobile_p' : (w <= 900 ? 'mobile_l' : 'desktop');
+        const key = typeof leaderboardPlayerKey === 'function' ? leaderboardPlayerKey() : 'anon';
+        fetch(LEADERBOARD_API_URL + '/api/event', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
+            body: JSON.stringify({
+                event: eventName,
+                mode: mode || 'general',
+                platform,
+                session: funnelSessionId,
+                key
+            })
+        }).catch(() => {});
+    } catch (e) {}
+}
+
 function showPreloaderAd() {
     if (state.isVip || !isReturningPlayer || sdkGameStartedCalled || preloaderAttempted || state.isAdPlaying) {
         return Promise.resolve(false);
@@ -1796,6 +1916,7 @@ function showPreloaderAd() {
     const finish = (shown) => {
         state.isAdPlaying = false;
         if (wasPausedBeforeAd || isDocumentHidden()) pauseGame(); else resumeGame();
+        if (shown) trackFunnelEvent('ad_preloader', 'boot');
         return shown;
     };
 
@@ -2134,6 +2255,7 @@ function initPlatformSDK() {
             isSettled = true;
             clearTimeout(timeoutId);
             return showPreloaderAd().finally(() => {
+                if (!bootTracked) { bootTracked = true; trackFunnelEvent('boot', 'pikabu'); }
                 updateMenuUI();
                 notifyGameStarted();
             });
@@ -2276,7 +2398,7 @@ let currentTutPage = 0;
 const TUT_PAGES = [
     { title: 'ПРАВИЛА (1/3): БАНК', content: 'Цель игры — правильно ответить на <b>25 вопросов</b> и забрать главный приз — <b>1&nbsp;000&nbsp;000&nbsp;000 монет (1&nbsp;Миллиард)</b>!<br><br>Вопросы <b>5, 10, 15 и 20</b> являются <span style="color:#eab308;">несгораемыми суммами</span>. Если вы ответите на них, ваш выигрыш не сгорит при последующей ошибке. Если проиграете до 5-го вопроса — уйдете без выигрыша.' },
     { title: 'ПРАВИЛА (2/3): ПОДСКАЗКИ', content: 'Используйте подсказки с умом:<br>- <b>50/50:</b> убирает 2 неверных ответа.<br>- <b>ЗВОНОК ДРУГУ:</b> друг дает вероятный ответ.<br>- <b>ПОМОЩЬ ЗАЛА:</b> зрители голосуют за ответ.<br>- <b>ВРЕМЯ:</b> +30 секунд к таймеру.<br><br>Стартовый запас ограничен, но дополнительные подсказки и страховку от ошибок можно купить в <b>Магазине</b>.' },
-    { title: 'ПРАВИЛА (3/3): ДУЭЛИ & VIP', content: '• На каждый вопрос дается 60 секунд. Отвечайте быстрее 5 секунд, чтобы запустить <b>комбо-бонус скорости</b>!<br>• Сражайтесь в <b>PvP-Дуэлях</b> 1-на-1, зарабатывая опыт и монеты быстрее!<br>• Станьте <b>VIP</b>, чтобы навсегда отключить рекламу, получать бесплатные оживления и забирать +10 000 монет каждые 5 минут!' }
+    { title: 'ПРАВИЛА (3/3): ДУЭЛИ & VIP', content: '• На каждый вопрос дается 60 секунд. Отвечайте быстрее 5 секунд, чтобы запустить <b>комбо-бонус скорости</b>!<br>• Сражайтесь в <b>PvP-Дуэлях</b> 1-на-1, зарабатывая опыт и монеты быстрее!<br>• Станьте <b>VIP</b>, чтобы навсегда отключить рекламу, получать бесплатные оживления и забирать +2 500 монет каждые 10 минут!' }
 ];
 
 function openTutorial() {
@@ -2383,6 +2505,7 @@ function updateMenuUI() {
         const sceneStart = document.getElementById('scene-start');
         if (sceneStart) sceneStart.classList.add('active');
         state.currentScene = 'scene-start';
+        if (!menuTracked) { menuTracked = true; trackFunnelEvent('menu', 'pikabu'); }
     }
     renderDailyQuestion();
 }
@@ -2403,6 +2526,7 @@ function buyVip() {
             if (res && (res.success === true || (res.success !== false && res.purchase))) {
                 state.isVip = true;
                 saveBank();
+                trackFunnelEvent('vip_buy', 'store');
                 renderStore();
                 updateMenuUI();
                 showPopup('Спасибо за поддержку! VIP-статус активирован.');
@@ -2466,6 +2590,7 @@ function goToMenu(btn) {
     const COOLDOWN = 4 * 60 * 1000; // 4 minutes
     if (!state.isVip && (now - state.lastAdTime > COOLDOWN)) {
         state.lastAdTime = now;
+        trackFunnelEvent('ad_fullscreen', 'menu');
         showInterstitial(doGo);
     } else {
         doGo();
@@ -2562,6 +2687,7 @@ function showRewarded(onReward, onCloseCallback) {
         .then(result => {
             if (result && result.__unavailable) return;
             if (result && result.reward === true) {
+                trackFunnelEvent('ad_reward', 'rewarded');
                 if (typeof onReward === 'function') onReward();
             } else {
                 showPopup('Реклама закрыта досрочно. Награда не начислена.');
@@ -2577,7 +2703,7 @@ function showRewarded(onReward, onCloseCallback) {
 function getFreeCoinsAd() {
     const btn = document.getElementById('free-coins-btn');
     const now = Date.now();
-    const COOLDOWN = isMockSdkMode() ? 0 : (5 * 60 * 1000); // 5 minutes
+    const COOLDOWN = isMockSdkMode() ? 0 : (state.isVip ? 10 * 60 * 1000 : 5 * 60 * 1000);
     if (COOLDOWN > 0 && state.lastFreeCoinsTime && (now - state.lastFreeCoinsTime < COOLDOWN)) {
         showPopup('Способ получения монет на перезарядке.');
         return;
@@ -2587,10 +2713,10 @@ function getFreeCoinsAd() {
 
     const giveReward = () => {
         state.lastFreeCoinsTime = Date.now();
-        let reward = state.isVip ? 10000 : 1500; // 1,500 for normal, 10,000 for VIP
+        let reward = state.isVip ? 2500 : 1500;
         state.bank += reward;
         saveBank();
-        showPopup(state.isVip ? "🎉 +10 000 МОНЕТ (VIP)!" : "🎉 +1 500 МОНЕТ!");
+        showPopup(state.isVip ? "🎉 +2 500 МОНЕТ (VIP)!" : "🎉 +1 500 МОНЕТ!");
         if (btn) btn.disabled = false;
         renderStore();
         updateMenuUI();
@@ -2607,7 +2733,80 @@ function getFreeCoinsAd() {
         },
         () => {
             if (btn) btn.disabled = false;
-            renderStore(); // Refresh button state
+            renderStore();
+        }
+    );
+}
+
+function getFreeLifelineAd() {
+    const btn = document.getElementById('free-lifeline-btn');
+    const now = Date.now();
+    const COOLDOWN = isMockSdkMode() ? 0 : (5 * 60 * 1000);
+    if (COOLDOWN > 0 && state.lastFreeLifelineTime && (now - state.lastFreeLifelineTime < COOLDOWN)) {
+        showPopup('Подсказка за рекламу на перезарядке.');
+        return;
+    }
+    if (btn) btn.disabled = true;
+
+    const giveLifeline = () => {
+        state.lastFreeLifelineTime = Date.now();
+        const keys = [
+            { id: 'fifty', label: '50/50' },
+            { id: 'time', label: '+30 СЕК' },
+            { id: 'phone', label: 'ЗВОНОК ДРУГУ' },
+            { id: 'audience', label: 'ПОМОЩЬ ЗАЛА' }
+        ];
+        keys.sort((a, b) => (state.inv[a.id] || 0) - (state.inv[b.id] || 0));
+        const pick = keys[0];
+        state.inv[pick.id] = (state.inv[pick.id] || 0) + 1;
+        saveInv();
+        showPopup(`🎁 +1 ПОДСКАЗКА: ${pick.label}!`);
+        if (btn) btn.disabled = false;
+        renderStore();
+    };
+
+    if (state.isVip) {
+        giveLifeline();
+        return;
+    }
+
+    showRewarded(
+        () => {
+            giveLifeline();
+        },
+        () => {
+            if (btn) btn.disabled = false;
+            renderStore();
+        }
+    );
+}
+
+function doubleWinWithAd() {
+    const btn = document.getElementById('double-win-btn');
+    const won = Number(state.lastWonAmount || 0);
+    if (!won || won <= 0 || state.lastWinDoubled) return;
+    if (btn) btn.disabled = true;
+
+    const grant = () => {
+        state.lastWinDoubled = true;
+        state.bank += won;
+        saveBank();
+        const wonAmountEl = document.getElementById('lose-won-amount');
+        if (wonAmountEl) wonAmountEl.textContent = `ВЫ ВЫИГРАЛИ: ${formatBank(won * 2)}`;
+        spawnCoinAnim(won);
+        showPopup(`🎉 ВЫИГРЫШ УДВОЕН: +${formatBank(won)}!`);
+        if (btn) btn.style.display = 'none';
+    };
+
+    if (state.isVip) {
+        grant();
+        return;
+    }
+
+    showRewarded(
+        () => { grant(); },
+        () => {
+            if (!state.lastWinDoubled && btn) btn.disabled = false;
         }
     );
 }
@@ -2755,43 +2954,64 @@ function renderStore() {
     document.getElementById('store-bank').textContent = formatBank(state.bank);
     renderVipCard();
     
-    // Cooldown logic for Free Coins button
+    const now = Date.now();
+    let anyCooling = false;
+
     const freeBtn = document.getElementById('free-coins-btn');
     if (freeBtn) {
-        const now = Date.now();
-        const COOLDOWN = isMockSdkMode() ? 0 : (5 * 60 * 1000); // 5 minutes
+        const COOLDOWN = isMockSdkMode() ? 0 : (state.isVip ? 10 * 60 * 1000 : 5 * 60 * 1000);
         const timePassed = now - (state.lastFreeCoinsTime || 0);
-        
         if (COOLDOWN > 0 && timePassed < COOLDOWN) {
+            anyCooling = true;
             freeBtn.disabled = true;
             const remainingSec = Math.ceil((COOLDOWN - timePassed) / 1000);
             const min = Math.floor(remainingSec / 60);
             const sec = remainingSec % 60;
             const timeStr = `${min}:${sec < 10 ? '0' : ''}${sec}`;
             freeBtn.innerHTML = `<span style="display:flex; align-items:center; gap:8px;">⏳ ПЕРЕЗАРЯДКА</span><span style="font-size:9px; color:#aaa;">Доступно через ${timeStr}</span>`;
-            
-            if (!window.storeTimer) {
-                window.storeTimer = setInterval(() => {
-                    if (state.currentScene === 'scene-store') {
-                        renderStore();
-                    } else {
-                        clearInterval(window.storeTimer);
-                        window.storeTimer = null;
-                    }
-                }, 1000);
-            }
         } else {
             freeBtn.disabled = false;
-            if (window.storeTimer) {
-                clearInterval(window.storeTimer);
-                window.storeTimer = null;
-            }
             if (state.isVip) {
-                freeBtn.innerHTML = '<span style="display:flex; align-items:center; gap:8px;">🎁 БЕСПЛАТНЫЕ МОНЕТЫ (VIP)</span><span style="font-size:9px; color:#ffd700;">+10 000 МОНЕТ (Клик!)</span>';
+                freeBtn.innerHTML = '<span style="display:flex; align-items:center; gap:8px;">🎁 БЕСПЛАТНЫЕ МОНЕТЫ (VIP)</span><span style="font-size:9px; color:#ffd700;">+2 500 МОНЕТ (Клик!)</span>';
             } else {
                 freeBtn.innerHTML = '<span style="display:flex; align-items:center; gap:8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>БЕСПЛАТНЫЕ МОНЕТЫ</span><span style="font-size:9px; color:#aaa;">+1 500 МОНЕТ ЗА РЕКЛАМУ</span>';
             }
         }
+    }
+
+    const llBtn = document.getElementById('free-lifeline-btn');
+    if (llBtn) {
+        const LL_CD = isMockSdkMode() ? 0 : (5 * 60 * 1000);
+        const llPassed = now - (state.lastFreeLifelineTime || 0);
+        if (LL_CD > 0 && llPassed < LL_CD) {
+            anyCooling = true;
+            llBtn.disabled = true;
+            const remSec = Math.ceil((LL_CD - llPassed) / 1000);
+            const m = Math.floor(remSec / 60);
+            const s = remSec % 60;
+            llBtn.innerHTML = `<span style="display:flex; align-items:center; gap:8px;">⏳ ПЕРЕЗАРЯДКА</span><span style="font-size:9px; color:#aaa;">Через ${m}:${s < 10 ? '0' : ''}${s}</span>`;
+        } else {
+            llBtn.disabled = false;
+            llBtn.innerHTML = state.isVip
+                ? '<span style="display:flex; align-items:center; gap:8px;">🎁 +1 ПОДСКАЗКА (VIP)</span><span style="font-size:9px; color:#ffd700;">БЕСПЛАТНО (Клик!)</span>'
+                : '<span style="display:flex; align-items:center; gap:8px;">🎁 +1 ПОДСКАЗКА</span><span style="font-size:9px; color:#aaa;">ЗА РЕКЛАМУ</span>';
+        }
+    }
+
+    if (anyCooling) {
+        if (!window.storeTimer) {
+            window.storeTimer = setInterval(() => {
+                if (state.currentScene === 'scene-store') {
+                    renderStore();
+                } else {
+                    clearInterval(window.storeTimer);
+                    window.storeTimer = null;
+                }
+            }, 1000);
+        }
+    } else if (window.storeTimer) {
+        clearInterval(window.storeTimer);
+        window.storeTimer = null;
     }
 
 
@@ -2938,6 +3158,7 @@ function getRandomOpponent() {
 function startPvPMatchmaking() {
     clearPvpTimers();
     state.isPvP = true;
+    trackFunnelEvent('pvp_start', 'pvp');
     startTransition('scene-matchmaking', () => {
         let time = 0;
         let maxTime = Math.random() * 4000 + 2000;
@@ -2966,6 +3187,10 @@ function cancelMatchmaking() {
 function startGame(themeId) {
     clearPvpTimers();
     state.isPvP = false;
+    state.firstAnswerTracked = false;
+    state.lastWonAmount = 0;
+    state.lastWinDoubled = false;
+    trackFunnelEvent('game_start', themeId || 'classic');
     const doStart = () => {
         startTransition('scene-gameplay', () => {
             state.isPvP = false;
@@ -3237,10 +3462,11 @@ function renderLadder() {
     const cont = document.getElementById('ladder-container');
     if (!cont) return;
     cont.innerHTML = '';
+    let activeEl = null;
     for (let i = prizes.length - 1; i >= 0; i--) {
         let d = document.createElement('div');
         d.className = 'ladder-item';
-        if (i === state.qIdx) d.classList.add('current');
+        if (i === state.qIdx) { d.classList.add('current'); activeEl = d; }
         else if (i < state.qIdx) d.classList.add('past');
         else if (i === prizes.length - 1) d.classList.add('win');
         else if (checkpointIndices.includes(i)) d.classList.add('checkpoint');
@@ -3248,6 +3474,10 @@ function renderLadder() {
         const prefix = i === state.qIdx ? '> ' : '';
         d.innerHTML = `<span class="l-num">${prefix}${i + 1}.</span> <span class="l-val">${prizes[i]}</span>`;
         cont.appendChild(d);
+    }
+    if (activeEl && document.body.classList.contains('is-portrait')) {
+        const targetLeft = activeEl.offsetLeft - (cont.clientWidth / 2) + (activeEl.offsetWidth / 2);
+        cont.scrollLeft = Math.max(0, targetLeft);
     }
 }
 
@@ -3286,6 +3516,10 @@ function handleAnswer(selectedIndex) {
     if (typeWriterTimeout) clearTimeout(typeWriterTimeout);
     
     if (!state.sessionQuestions || !state.sessionQuestions[state.qIdx]) return;
+    if (!state.firstAnswerTracked) {
+        state.firstAnswerTracked = true;
+        trackFunnelEvent('first_answer', state.theme || 'classic');
+    }
     const qData = state.sessionQuestions[state.qIdx];
     
     const answersGrid = document.getElementById('answers-grid');
@@ -3380,6 +3614,7 @@ function handleAnswer(selectedIndex) {
                 if (winStats) winStats.textContent = `ПРАВИЛЬНЫХ ОТВЕТОВ: ${state.sessionCorrect} ИЗ ${state.sessionTotal}`;
                 
                 startTransition('scene-gameover-win');
+                trackFunnelEvent('game_end', 'classic_win');
                 createConfetti();
             } else {
                 state.isAnswerLocked = false;
@@ -3439,9 +3674,25 @@ function handleAnswer(selectedIndex) {
         if (mascot) mascot.className = 'mascot-lose';
 
         let won = getCheckpointPrize(state.qIdx);
+        state.lastWonAmount = won;
+        state.lastWinDoubled = false;
         state.bank += won;
         saveBank();
         if (won > 0) spawnCoinAnim(won);
+        trackFunnelEvent('game_end', won > 0 ? 'classic_checkpoint' : 'classic_lose');
+
+        const doubleBtn = document.getElementById('double-win-btn');
+        if (doubleBtn) {
+            if (won > 0 && !state.lastWinDoubled) {
+                doubleBtn.style.display = 'flex';
+                doubleBtn.disabled = false;
+                doubleBtn.innerHTML = state.isVip
+                    ? '<span>👑 ×2 БОНУС ВЫИГРЫША (VIP)</span><span style="font-size:9px; color:#ffd700;">БЕСПЛАТНО</span>'
+                    : '<span>🎬 ×2 ВЫИГРЫШ</span><span style="font-size:9px; color:#aaa;">СМОТРЕТЬ РЕКЛАМУ</span>';
+            } else {
+                doubleBtn.style.display = 'none';
+            }
+        }
 
         const loseTitle = document.getElementById('lose-title');
         if (loseTitle) loseTitle.textContent = 'ИГРА ОКОНЧЕНА';
@@ -4653,9 +4904,10 @@ function animateTriviadorReveal(onComplete) {
         tabloText.style.textShadow = '0 0 10px rgba(34,197,94,0.9)';
     }
 
-    // Target is 200px — center at (100,100), outer usable radius 85px
-    const CENTER = 100;
-    const MAX_R  = 85;
+    // Target size dynamically scaled (200px on desktop/landscape, 150px in portrait)
+    const boardSize = board.clientWidth || 200;
+    const CENTER = boardSize / 2;
+    const MAX_R  = CENTER * 0.85;
 
     // Clear old bullet holes from previous rounds
     board.querySelectorAll('.bullet-hole, .bullet-label').forEach(h => h.remove());
@@ -4980,6 +5232,7 @@ function endPvP(winner) {
         reason = 'Не сдавайтесь — в следующий раз повезёт!';
     }
     incrementQuestProgress && incrementQuestProgress('pvp');
+    trackFunnelEvent('pvp_end', 'pvp_' + (winner || 'lose'));
     syncData();
     showPvPResult(winner, reason);
 }
@@ -4992,6 +5245,9 @@ window.showRewarded = showRewarded;
 window.goToMenu = goToMenu;
 window.handleAnswer = handleAnswer;
 window.getFreeCoinsAd = getFreeCoinsAd;
+window.getFreeLifelineAd = getFreeLifelineAd;
+window.doubleWinWithAd = doubleWinWithAd;
+window.trackFunnelEvent = trackFunnelEvent;
 window.reviveWithAd = reviveWithAd;
 window.toggleMute = toggleMute;
 window.hydrateState = hydrateState;
@@ -5027,13 +5283,15 @@ window.clearPvpTimers = clearPvpTimers;
 window.getLevelInfo = getLevelInfo;
 // --- END PVP LOGIC ---
 </script>
-<!-- Режим «Бесконечная дорога». Сцена и логика лежат в отдельных файлах. -->
+<!-- Режим «Бесконечная дорога» и «Снайперский выстрел». -->
 <script>
 (function () {
-    var s = document.createElement('script');
-    s.src = 'endless-mode.js';
-    s.onerror = function () { console.error('endless-mode.js не загрузился'); };
-    document.body.appendChild(s);
+    ['endless-mode.js', 'sniper-mode.js'].forEach(function (src) {
+        var s = document.createElement('script');
+        s.src = src;
+        s.onerror = function () { console.error(src + ' не загрузился'); };
+        document.body.appendChild(s);
+    });
 })();
 </script>
 </body>

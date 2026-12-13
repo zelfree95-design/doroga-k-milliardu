@@ -8,7 +8,19 @@ const BOARDS = {
     endless_board: 100000
 };
 
-const COUNTERS = ['endless_run'];
+const COUNTERS = ['endless_run', 'sniper_run'];
+
+const FUNNEL_EVENTS = new Set([
+    'boot', 'menu', 'game_start', 'first_answer', 'game_end',
+    'endless_start', 'endless_answer', 'endless_end',
+    'sniper_start', 'sniper_end', 'pvp_start', 'pvp_end',
+    'ad_preloader', 'ad_reward', 'ad_fullscreen', 'vip_buy'
+]);
+
+function cleanToken(raw, maxLen = 32) {
+    if (typeof raw !== 'string') return '';
+    return raw.replace(/[^A-Za-z0-9_.-]/g, '').slice(0, maxLen);
+}
 
 const CORS = {
     'Access-Control-Allow-Origin': '*',
@@ -178,6 +190,48 @@ export default {
 
             const row = await env.DB.prepare('SELECT value FROM counters WHERE name = ?').bind(name).first();
             return json({ name, value: row ? row.value : 1 });
+        }
+
+        if (url.pathname === '/api/event' && request.method === 'POST') {
+            let body;
+            try {
+                body = await request.json();
+            } catch (err) {
+                return json({ error: 'bad_json' }, 400);
+            }
+            const eventName = body && cleanToken(body.event, 32);
+            if (!eventName || !FUNNEL_EVENTS.has(eventName)) {
+                return json({ error: 'bad_event' }, 400);
+            }
+            const mode = cleanToken((body && body.mode) || 'general', 24) || 'general';
+            const platform = cleanToken((body && body.platform) || 'unknown', 24) || 'unknown';
+            const sessionId = cleanToken((body && body.session) || 'anon', 48) || 'anon';
+            const playerKey = validKey(body && body.key) ? body.key : 'anon';
+            const now = Date.now();
+            const day = new Date(now + 3 * 3600 * 1000).toISOString().slice(0, 10);
+
+            await env.DB.prepare(
+                `INSERT INTO funnel_events (day, session_id, player_key, event, mode, platform, ts)
+                 VALUES (?, ?, ?, ?, ?, ?, ?)`
+            ).bind(day, sessionId, playerKey, eventName, mode, platform, now).run();
+
+            return json({ ok: true, day, event: eventName });
+        }
+
+        if (url.pathname === '/api/funnel' && request.method === 'GET') {
+            const days = Math.min(Math.max(parseInt(url.searchParams.get('days'), 10) || 7, 1), 30);
+            const cutoff = Date.now() - days * 86400 * 1000;
+            const rows = await env.DB.prepare(
+                `SELECT day, event, mode, platform,
+                        COUNT(*) AS events,
+                        COUNT(DISTINCT session_id) AS sessions,
+                        COUNT(DISTINCT player_key) AS players
+                 FROM funnel_events
+                 WHERE ts >= ?
+                 GROUP BY day, event, mode, platform
+                 ORDER BY day DESC, events DESC`
+            ).bind(cutoff).all();
+            return json({ days, rows: rows.results || [] });
         }
 
         return json({ error: 'not_found' }, 404);

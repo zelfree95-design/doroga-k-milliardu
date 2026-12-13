@@ -33,11 +33,23 @@
 .e-panel-actions button:hover { border-color:var(--text-orange); }
 .e-panel-actions button.primary { color:var(--text-orange); background:rgba(210,139,61,.12); border:3px solid var(--text-orange); font-size:14px; }
 .e-panel-actions button.revive { color:#22c55e; border-color:#22c55e; }
+.e-panel-actions button.double { color:#facc15; border-color:#facc15; }
 button[hidden] { display: none !important; }
 .e-panel-hint { font-size:8px; color:#6b7280; margin-top:10px; }
 .e-stats { display:flex; gap:8px; margin-top:14px; }
 .e-stats > div { flex:1; border:2px solid var(--border-normal); padding:8px 4px; font-size:8px; color:#94a3b8; }
 .e-stats b { display:block; font-size:15px; color:var(--text-orange); margin-top:5px; }
+body.is-portrait #scene-endless { padding: 48px 10px 10px; }
+body.is-portrait .e-hud { gap: 4px; font-size: 7px; }
+body.is-portrait .e-hud .e-cell { padding: 5px 2px; }
+body.is-portrait .e-hud .e-cell b { font-size: 11px; margin-top: 3px; }
+body.is-portrait .e-question { font-size: 11px; line-height: 1.6; min-height: 46px; }
+body.is-portrait .e-answers { grid-template-columns: 1fr; gap: 7px; margin-bottom: 10px; }
+body.is-portrait .e-answers.one-col { grid-template-columns: 1fr 1fr; gap: 6px; }
+body.is-portrait .e-answer { min-height: 40px; font-size: 9px; padding: 8px 6px; line-height: 1.4; }
+body.is-portrait .e-panel { padding: 14px 12px; }
+body.is-portrait .e-panel-title { font-size: 12px; }
+body.is-portrait .e-panel-actions button { font-size: 11px; padding: 9px 6px; }
 </style>
 <div id="scene-endless" class="scene">
     <div class="e-hud">
@@ -77,6 +89,7 @@ button[hidden] { display: none !important; }
             </div>
             <div class="e-panel-actions">
                 <button type="button" class="revive" id="e-revive">ВТОРОЙ ШАНС ЗА РЕКЛАМУ</button>
+                <button type="button" class="double" id="e-double" hidden>🎬 ×2 МОНЕТ ЗА РЕКЛАМУ</button>
                 <button type="button" class="primary" id="e-again">ЕЩЁ РАЗ</button>
                 <button type="button" id="e-menu">В МЕНЮ</button>
             </div>
